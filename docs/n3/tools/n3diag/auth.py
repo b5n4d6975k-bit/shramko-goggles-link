@@ -29,9 +29,9 @@ import os
 import re
 
 REAL_HARDWARE_ENABLED = False      # legacy global switch, kept False; real runs are enabled per test below
-# B003: real hardware may be used only by these test ids (each still needs the full approval chain).
-# Stage 1 only; Stage 2 ('n3.manifest') needs a separate approval and a separate change here.
-ENABLED_REAL_TESTS = frozenset({'n3.version'})
+# Real hardware may be used only by these test ids (each still needs the full approval chain).
+# B003: Stage 1 'n3.version'. B004: Stage 2 'n3.manifest' added after the owner's approval "Ja, begge".
+ENABLED_REAL_TESTS = frozenset({'n3.version', 'n3.manifest'})
 ENV_VAR = 'N3DIAG_ALLOW_ACTIVE'
 MAX_APPROVAL_LIFETIME = dt.timedelta(hours=2)
 APPROVAL_ID = re.compile(r'^[A-Za-z0-9._-]{4,64}$')

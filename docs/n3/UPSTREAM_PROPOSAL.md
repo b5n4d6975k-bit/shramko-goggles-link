@@ -54,8 +54,8 @@ supported yet" instead of only "not supported", using the same read-only request
 on every connect.
 
 **Prerequisites before proposing it upstream:**
-1. Fork evidence: B003 Stage 1 (`00/01` → 31/0) **passed** with capture verification
-   (2026-12-03); Stage 2 (`00/4f` manifest) still needs its own approval and run.
+1. Fork evidence: B003 Stage 1 (`00/01` → 31/0) and B004 Stage 2 (14 × `00/4f`, without the
+   `00/51`/`00/32` prefix) **passed** with capture verification (2026-12-03).
 2. A fakes-based test suite (reuse `docs/n3/tools/n3diag` mocks as fixtures, rewritten to upstream
    conventions under `tests/`).
 3. The maintainer's agreement to relax device-safety rule 2 for **exactly** these requests to a device

@@ -59,3 +59,5 @@ model. From B002-A on, specialised agents use `model: sonnet` unless the lead re
 | B004-L1 | Stage 2 preparation (chunk tests, manifest parser, request analysis) | lead | `docs/n3/tools/n3diag/**` | — | tests; reviews F/G | Done (58 tests, dry run OK) |
 | B004-L2 | Passive head-tracking capture tool + session | lead + owner | `docs/n3/tools/n3diag/**`; hardware | — | phase-tagged capture, comparison | Pending |
 | B004-L3 | FIRMWARE_0900.md, UPSTREAM_CONTACT_DRAFT.md, report | lead | `docs/n3/**` | all | deliverables | Pending |
+| 2026-12-03 ~21:33 (local) | B004 Stage 2 `B004-S2-001` (owner: "Ja, begge"), owner's elevated PowerShell | lead + owner | **PASS**: 14 frames out, 14 replies, manifest zv300 / 01.00.0900, capture-verified, no state change |
+| 2026-12-03 ~21:37 (local) | B004 passive head-tracking capture (DJI Assistant open, owner moved goggles) | owner | our tool sent nothing; only constant `00/82` at 1/s in all phases |

@@ -71,6 +71,9 @@ One shared physical resource: the owner's DJI Goggles N3.
   [HARDWARE.md §7](HARDWARE.md#7-hardware-safety-restrictions-mandatory-from-b001-in-force-until-revised-by-the-owner) apply.
 - Any physical or GUI step: explicit, timed instructions to the owner in Norwegian; stop and wait
   for confirmation; never wait silently.
+- Before every hardware session the owner confirms the goggles' battery level (suggested minimum 30 %):
+  a shutdown mid-session would abort a run and confuse before/after state checks. Added 2026-12-03
+  after the goggles reached 5 % at the end of B004 (no session was affected).
 - Agents never use browser automation or desktop control (Playwright, Claude in Chrome,
   computer-use): it opens visible windows on the owner's screen. Added 2026-12-03 after a B004 research
   agent opened an automated Chrome window for a web search without notice.

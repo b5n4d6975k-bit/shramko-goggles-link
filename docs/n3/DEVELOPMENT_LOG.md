@@ -28,4 +28,7 @@ Chronological record of what was actually done, by whom, with results. Newest la
 | ~20:56 | B003 | lead | Full guarded gates; B003 report and docs | all gates pass (G4 702/1 skipped, 0 guard hits); n3diag 40 |
 | ~21:00 | B004 | 4 Sonnet agents (A/C, B, E) + later D, F, G | Media research, firmware sources, challenge, Stage 2 reviews | Integrated; one agent used Playwright for a Google search (visible window; owner noticed) → closed, artifacts deleted, rule D-027 |
 | ~21:15 | B004 | lead | `n3diag.manifest` (robust parser + chunk validation), Stage 2 literals (Assistant-identical), per-reply abort, capture checks, head-tracking capture tool, FIRMWARE_0900.md, upstream draft | 58 tests; Stage 2 dry run OK |
-
+| ~21:33 | B004 | owner + lead | Stage 2 in owner's elevated PowerShell (`n3.manifest` enabled after approval) | **PASS**; capture-verified |
+| ~21:37 | B004 | owner | Passive head-tracking capture with DJI Assistant | 00/82 only, constant payload, 1.0/s in all phases |
+| ~21:45 | B004 | lead | Evidence summaries, B004 report, full guarded gates | see report §9 |
+| ~21:50 | B004 | owner | Goggles battery at 5 % after the sessions; owner advised to switch off and charge; battery check added to hardware-session preconditions (TEAM.md) | no hardware work pending |

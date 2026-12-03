@@ -178,3 +178,11 @@ Owner-approved, fork-local, one read-only request; full record in
 |---|---|---|
 | 1 (`B003-S1-001`, 19:25) | Aborted in `open()` before any write: on DJI's `libusb0_device` each interface is its own libusb0 node and its iProduct index points at the interface string (`BULK Interface`, string 12), so the device-name check could not pass | Capture: 0 bytes of MI_04 bulk data; device saw only 5 × GET_CONFIGURATION + 2 × GET_DESCRIPTOR (string 0, string 12); no state change. USBPcapCMD re-launched itself elevated after a UAC prompt the owner accepted and had to be stopped by the owner |
 | 2 (`B003-S1-002`, 20:49, owner-started elevated PowerShell) | **PASS**: `550d04332a1f1027400001c24a` (00/01 → 31/0, seq 0x2710, byte-identical to DJI Assistant's) answered after ~11 ms by 31/0 with `zv300 gl Ver.A` (31-byte payload) | Capture: exactly 1 OUT and 1 IN DUML frame on MI_04; host requests to the device: 5 × GET_CONFIGURATION, claim/release (host-side), the two bulk transfers; no risky control requests; before/after state identical; owner: goggles menu normal |
+
+## 9. B004 — Stage 2 and passive head-tracking capture (2026-12-03)
+
+- **Stage 2 PASS** (`B004-S2-001`): 14 Assistant-identical `00/4f` requests; manifest `zv300`,
+  `01.00.0900`, `ZV300_E3T` 10.00.59.41, `ZV300_GFSK` 48.00.07.47; answered without Assistant's
+  `00/51`/`00/32` prefix; capture-verified; no state change ([evidence](evidence/b004-stage2-summary.json)).
+- **Head tracking:** with DJI Assistant reading MI_04, still/yaw/pitch/still phases showed only `00/82`
+  at 1.0/s with one identical payload throughout ([evidence](evidence/b004-headtrack-summary.json)).

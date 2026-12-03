@@ -116,19 +116,20 @@ def test_subclass_of_mock_counts_as_real_and_is_refused():
         pass
     res = run(version_test(), Sneaky({}))
     assert res.status == 'REFUSED' and 'no approval record' in res.detail      # treated as real
-    res = run(manifest_test(), Sneaky({}))
+    res = run(DiagTest('n3.not_enabled', auth.Level.ACTIVE_READONLY, [Step('v', addr(31, 0), 0, 1)]), Sneaky({}))
     assert res.status == 'REFUSED' and 'disabled' in res.detail
 
 
 def test_real_device_refused_for_tests_not_enabled_even_with_everything_set():
-    t = manifest_test()                    # Stage 2: not in ENABLED_REAL_TESTS in B003
+    t = DiagTest('n3.not_enabled', auth.Level.ACTIVE_READONLY, [Step('v', addr(31, 0), 0, 1)])
     res = run(t, FakeReal(), observed_fingerprint='fp', observed_firmware='01.00.0900',
               approval=approval(t), allow_active=True, env={auth.ENV_VAR: t.test_id})
     assert res.status == 'REFUSED' and 'disabled in this n3diag build' in res.detail
 
 
 def test_only_stage1_is_enabled_for_real_hardware():
-    assert auth.ENABLED_REAL_TESTS == frozenset({'n3.version'}) and auth.REAL_HARDWARE_ENABLED is False
+    assert auth.ENABLED_REAL_TESTS == frozenset({'n3.version', 'n3.manifest'})
+    assert auth.REAL_HARDWARE_ENABLED is False
 
 
 def test_stage1_on_real_device_refused_without_approval_chain():
@@ -157,7 +158,7 @@ def test_approval_record_mismatches_are_named(monkeypatch, over, needle):
 
 
 def test_valid_approval_passes_only_for_enabled_tests(monkeypatch):
-    m = manifest_test()
+    m = DiagTest('n3.not_enabled', auth.Level.ACTIVE_READONLY, [Step('v', addr(31, 0), 0, 1)])
     with pytest.raises(auth.NotAuthorized, match='disabled'):
         check(m, approval(m))
     v = version_test()
@@ -409,8 +410,11 @@ def test_stage2_frames_are_assistant_identical_literals():
     assert [x['payload'][2] for x in p] == list(range(14))
 
 
-def test_stage2_still_disabled_for_real_hardware():
-    assert 'n3.manifest' not in auth.ENABLED_REAL_TESTS
+def test_stage1_approval_cannot_be_used_for_stage2():
+    v, m = version_test(), manifest_test()
+    with pytest.raises(auth.NotAuthorized) as e:
+        check(m, approval(v))
+    assert 'another test' in str(e.value) and 'exact frames' in str(e.value)
 
 
 def test_manifest_run_over_mock_verifies_modules():

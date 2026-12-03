@@ -1,0 +1,79 @@
+{
+ "run": "20261203T203740Z-headtrack",
+ "tool": "docs/n3/tools/n3diag/headtrack_capture.py (sends nothing)",
+ "context": "DJI Assistant 2 open on its home screen (normal operation); owner moved the goggles by hand per phase",
+ "phases": [
+  {
+   "phase": "still_1",
+   "seconds": 30.0,
+   "kinds": {
+    "IN 00/82": {
+     "count": 30,
+     "per_s": 1.0,
+     "distinct_payloads": 1
+    },
+    "OUT 00/82": {
+     "count": 30,
+     "per_s": 1.0,
+     "distinct_payloads": 1
+    }
+   }
+  },
+  {
+   "phase": "yaw",
+   "seconds": 30.0,
+   "kinds": {
+    "IN 00/82": {
+     "count": 30,
+     "per_s": 1.0,
+     "distinct_payloads": 1
+    },
+    "OUT 00/82": {
+     "count": 30,
+     "per_s": 1.0,
+     "distinct_payloads": 1
+    }
+   }
+  },
+  {
+   "phase": "pitch",
+   "seconds": 30.0,
+   "kinds": {
+    "IN 00/82": {
+     "count": 30,
+     "per_s": 1.0,
+     "distinct_payloads": 1
+    },
+    "OUT 00/82": {
+     "count": 30,
+     "per_s": 1.0,
+     "distinct_payloads": 1
+    }
+   }
+  },
+  {
+   "phase": "still_2",
+   "seconds": 30.0,
+   "kinds": {
+    "IN 00/82": {
+     "count": 30,
+     "per_s": 1.0,
+     "distinct_payloads": 1
+    },
+    "OUT 00/82": {
+     "count": 30,
+     "per_s": 1.0,
+     "distinct_payloads": 1
+    }
+   }
+  }
+ ],
+ "payload_kinds_seen_only_while_moving": [],
+ "non_mi04_bulk_frames": {},
+ "stream_dropped_bytes": {
+  "0x04": 0,
+  "0x85": 0
+ },
+ "pcap_bytes": 309935,
+ "pcap_sha256": "ddabd65e44f70386e84bb02d25b07f9dfe21690621c597ad80e20645c3b7d0b1"
+}

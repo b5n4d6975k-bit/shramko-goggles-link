@@ -1,0 +1,37 @@
+{
+ "run": "20261203T203331Z-stage2",
+ "approval_id": "B004-S2-001",
+ "context": "owner-started elevated PowerShell; DJI Assistant closed",
+ "test": "n3.manifest",
+ "status": "PASS",
+ "detail": "model and firmware verified",
+ "frames_sha256": "98f76d790a7be8422e2e9351053be5bc72bf3e3e4289beaa7f2b1616d4fd7805",
+ "frames_sent": 14,
+ "sent_is_prefix_of_approved": true,
+ "manifest": {
+  "device_id": "zv300",
+  "firmware_formal": "01.00.0900",
+  "modules": {
+   "ZV300_E3T": "10.00.59.41",
+   "ZV300_GFSK": "48.00.07.47"
+  }
+ },
+ "unsolicited_frames_seen": 0,
+ "dropped_bytes": 0,
+ "capture": {
+  "ok": true,
+  "out_frames": 14,
+  "out_exactly_approved_in_order": true,
+  "in_frames": 14,
+  "replies_matched": 14,
+  "risky_control_requests": [],
+  "control_requests": {
+   "class bm=0x21 req=0x00": 1,
+   "class bm=0xa1 req=0x01": 1
+  }
+ },
+ "pcap_bytes": 9289,
+ "pcap_sha256": "8103781683a66d013d690a2951d54a72ad00678a35f7db6f48a9a8cb0ead7ed9",
+ "state_changes_before_after": {},
+ "omitted_assistant_prefix": "00/51 (Get Serial Number) and 00/32 (\"Activate Config\") were NOT sent; the N3 answered 00/4f anyway"
+}
