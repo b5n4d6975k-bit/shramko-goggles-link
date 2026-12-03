@@ -2,6 +2,17 @@
 
 Newest first. Read the latest entry before starting a work order.
 
+## R-003 — External technical review of B002 and B002-A, 2026-12-03
+
+- **Work order:** B002, B002-A. **Commits reviewed:** `199df7d`, `1f977fe`, `d52e459`.
+- **Reviewer:** project architect / independent technical reviewer (ChatGPT), via the owner.
+- **Findings:** (scope) the absence of a discovered stock video input is not proof that none exists;
+  (priority) live PC→N3 video remains the primary objective, identification is an intermediate
+  milestone; (research) `remote_playback` in 0900 is the priority lead.
+- **Owner-confirmed facts:** firmware `01.00.0900`, OTG "Wired connection to computer" (menu).
+- **Approval status:** **Accepted.** B003 authorized (controlled Stage 1 communication subject to the
+  owner's explicit approval; Stage 2 separately).
+
 ## R-002 — B002 internal reviews (subagents), 2026-12-03
 
 - **Work order:** B002. **Branch/commit reviewed:** `feature/dji-n3-support`; findings applied

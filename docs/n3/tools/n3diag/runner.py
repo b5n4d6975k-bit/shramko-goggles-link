@@ -22,7 +22,7 @@ from .transport import FrameStream, TransportTimeout, addr, build, duml, is_simu
 
 EXPECTED_MODEL = 'zv300'
 FIRMWARE_ALLOW = {'01.00.0900'}          # the owner's verified firmware (B001-A capture)
-SEQ_BASE = 0x3000
+SEQ_BASE = 0x270F                        # first frame seq 0x2710, as DJI Assistant (B003-T6 F4)
 
 
 @dataclasses.dataclass
@@ -94,7 +94,9 @@ def _is_reply_to(p, step, seq):
 
 
 def run(test, transport, log=None, *, observed_fingerprint=None, observed_firmware=None,
-        approval=None, allow_active=False, used_ids=(), env=None):
+        approval=None, allow_active=False, used_ids=(), env=None, on_authorized=None):
+    """on_authorized(): called once after authorization and BEFORE the transport is opened (used to
+    burn a single-use approval on attempt, and for last-moment host re-checks; raising there aborts)."""
     log = log or JsonLog()
     simulated = is_simulated(transport)
     log.event('test_start', test=test.test_id, level=test.level.name, simulated=simulated)
@@ -106,12 +108,19 @@ def run(test, transport, log=None, *, observed_fingerprint=None, observed_firmwa
     except auth.NotAuthorized as e:
         log.event('refused', test=test.test_id, reason=str(e))
         return Result(test.test_id, 'REFUSED', str(e))
-    t_end = time.monotonic() + test.deadline_s
     res = Result(test.test_id, 'PASS')
     stream = FrameStream()
     payloads = bytearray()
-    transport.open()
     try:
+        if on_authorized is not None:
+            on_authorized()
+    except Exception as e:  # noqa: BLE001 - a failed last-moment check aborts before opening
+        log.event('aborted_before_open', detail=repr(e))
+        return Result(test.test_id, 'REFUSED', f'aborted before opening: {e}')
+    t_end = None
+    try:
+        transport.open()
+        t_end = time.monotonic() + test.deadline_s    # deadline starts after opening (B003-T6 F1)
         for i, (step, frame) in enumerate(zip(test.steps, frames_of(test))):
             seq = SEQ_BASE + i + 1
             if time.monotonic() > t_end:

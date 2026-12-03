@@ -50,11 +50,39 @@ data, 29 entries cross-checked against upstream's own hashes; B002 subagent comp
 `libew_gls.so` (+11.2 MB) **changed**; USB init scripts unchanged. Consequence: upstream's 0600
 function addresses for the player, OTG and UI libraries do **not** carry over to 0900.
 
-**Conclusion:** no usable **live** inbound video path is established on stock N3 firmware 0900.
-Every live candidate either has its work mode disabled in the shipped configuration (V1, V3, V4),
-lacks a legitimate PC-side trigger (V2), carries no media (V5) or is outbound-only (V6). The only
-working-live claim (V8) depends on exploiting a stock service and modifying device storage.
-V7 is a legitimate but non-live capability.
+**Conclusion (revised in B003 after the independent challenge):** a usable **live** inbound video
+path on stock 0900 is **not demonstrated** — which is not the same as proven impossible. Every live
+candidate examined so far either has its work mode disabled in the shipped configuration (V1, V3,
+V4), lacks a known legitimate PC-side trigger (V2), carries no media (V5), is documented as
+outbound-only (V6) or appears to be fed by the wireless link (V9). The only working-live claim (V8)
+depends on exploiting a stock service and modifying device storage. V7 is legitimate but not live.
+
+**Limits of this conclusion** (B003-T4 challenge, accepted by the lead):
+- The firmware facts come from **third-party archives whose DJI signatures were never
+  authenticated**, plus community file tables; the device may not run exactly those images.
+- The player chain (UI → queue → Binder → player), the service/listener map and the work-mode
+  manager (`supportSimulator()` and friends) were traced on **0600 only**; for 0900 only configs and
+  file hashes were compared. `libOmxPlayer.so`, `libWorkModeDmp.so`, `dji_glasses`, `libapp_util.so`
+  and `libew_gls.so` changed in 0900.
+- Whether `supportable` flags can change at runtime from a stock host command is **untested**; the
+  reports show the flags are false, not that they are immutable.
+- 84 of 213 command-ledger rows are unresolved, including `simulator 0x1a/0x52`, `wlm 0x04`,
+  `extend 0x73`, `special 0x02`, `hdvt 0x3f` and `glass 0x34`.
+- "Mobile OTG is outbound-only" rests on one public write-up (Apple MFi); Android behaviour is
+  undocumented and no N3 mobile-mode capture exists.
+- Hosts other than DJI Fly 1.21.18 (Android, partly obfuscated) and Assistant 2.1.42 were not examined.
+
+**Disabled vs unavailable (0900 as far as known):**
+
+| Component | Code | Config | Known stock host command that changes it |
+|---|---|---|---|
+| simulator | parser present; work-mode library a 3,848 B stub (no factory) | `false` | none known (`0b/1a`, `0x52` unresolved; stub makes the flag moot) |
+| dmp (DLNA) | substantive (`libWorkModeDmp`, `libdlna_cast`); `libWorkModeDmp` bytes changed in 0900 | `false` | none known |
+| wifi_cast / wifi_sink / wifi_liveview / dp_sink | libraries for UVC-only and Wi-Fi broadcast exist (7,096 B / 6,800 B; not checked for stubs); others not seen | `false` | none known |
+| uvc_only | library exists; no UVC sink class in the PC-mode descriptors | `false` | none known |
+| hdmi_dp_in | no hardware port | `false` | n/a |
+| remote_playback | real (189 KB), WL-fed liveview pipeline | **`true`** | unknown trigger ([REMOTE_PLAYBACK.md](REMOTE_PLAYBACK.md)) |
+| OmxPlayer network URIs | present | effectively enabled | reached only via the UI's local queue/Binder (0600 trace) |
 
 ## 4. E420Z N3 implementation — architecture and safety assessment (V8)
 
@@ -86,8 +114,9 @@ remount ro, never `/system`).
 
 ## 5. Recommendation
 
-1. Treat **live PC → N3 video as blocked on stock firmware** until new evidence appears; do not
-   activate disabled work modes or undocumented commands.
+1. Treat live PC → N3 video on stock firmware as **not demonstrated** and keep researching within
+   the rules (offline 0900 analysis, passive captures of official software, approved read-only
+   requests); do not activate disabled work modes or send undocumented commands.
 2. Keep the product's N3 refusal. Next product-safe value: an **identification-only** N3 profile
    path (read firmware with the same read-only requests DJI Assistant sends), after an approved
    bounded test (B002 report §4).

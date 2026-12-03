@@ -28,7 +28,7 @@ class FakeReal:
 
 
 def approval(test, **over):
-    base = dict(test_id=test.test_id, level=test.level.name, work_order='B00X', approval_id='A1',
+    base = dict(test_id=test.test_id, level=test.level.name, work_order='B00X', approval_id='B003-T-001',
                 frames_sha256=frames_sha256(test), device_fingerprint='fp', firmware='01.00.0900',
                 issued_utc=(NOW - dt.timedelta(minutes=5)).isoformat(),
                 expires_utc=(NOW + dt.timedelta(minutes=55)).isoformat())
@@ -112,14 +112,28 @@ def test_subclass_of_mock_counts_as_real_and_is_refused():
     class Sneaky(MockTransport):
         pass
     res = run(version_test(), Sneaky({}))
+    assert res.status == 'REFUSED' and 'no approval record' in res.detail      # treated as real
+    res = run(manifest_test(), Sneaky({}))
     assert res.status == 'REFUSED' and 'disabled' in res.detail
 
 
-def test_real_device_refused_even_with_everything_set():
-    t = version_test()
+def test_real_device_refused_for_tests_not_enabled_even_with_everything_set():
+    t = manifest_test()                    # Stage 2: not in ENABLED_REAL_TESTS in B003
     res = run(t, FakeReal(), observed_fingerprint='fp', observed_firmware='01.00.0900',
               approval=approval(t), allow_active=True, env={auth.ENV_VAR: t.test_id})
     assert res.status == 'REFUSED' and 'disabled in this n3diag build' in res.detail
+
+
+def test_only_stage1_is_enabled_for_real_hardware():
+    assert auth.ENABLED_REAL_TESTS == frozenset({'n3.version'}) and auth.REAL_HARDWARE_ENABLED is False
+
+
+def test_stage1_on_real_device_refused_without_approval_chain():
+    t = version_test()
+    res = run(t, FakeReal(), observed_fingerprint='fp', observed_firmware='01.00.0900')
+    assert res.status == 'REFUSED'
+    for needle in ('--i-have-owner-approval', auth.ENV_VAR, 'no approval record'):
+        assert needle in res.detail
 
 
 @pytest.mark.parametrize('over,needle', [
@@ -139,19 +153,76 @@ def test_approval_record_mismatches_are_named(monkeypatch, over, needle):
         check(t, approval(t, **over))
 
 
-def test_valid_approval_passes_only_when_hardware_flag_on(monkeypatch):
+def test_valid_approval_passes_only_for_enabled_tests(monkeypatch):
+    m = manifest_test()
+    with pytest.raises(auth.NotAuthorized, match='disabled'):
+        check(m, approval(m))
+    v = version_test()
+    assert check(v, approval(v)) is None   # Stage 1 with the complete approval chain
+
+
+class FakeLink:
+    def __init__(self, replies):
+        self.iface, self.ep_out, self.ep_in, self.dev = 4, 0x04, 0x85, object()
+        self.written, self.replies, self.opened = [], list(replies), False
+
+    def open(self):
+        self.opened = True
+
+    def close(self):
+        self.opened = False
+
+    def write(self, data, timeout_ms=500):
+        self.written.append(bytes(data))
+
+    def read(self, length=65536, timeout_ms=300):
+        return self.replies.pop(0) if self.replies else b''
+
+
+def _real_transport(monkeypatch, replies, frames):
+    import goggles_usb
+    from n3diag import transport_real
+    link = FakeLink(replies)
+    monkeypatch.setattr(goggles_usb, '_libusb0_links', lambda dll, wanted, bus_name='', strict=False:
+                        ([link], ['4 ff/43/01'], False, 5, 'dji'))
+    monkeypatch.setattr(transport_real.os.path, 'isfile', lambda p: True)
+    monkeypatch.setattr(goggles_usb, '_product_of', lambda dev: 'Goggles_N3 -SERIAL')
+    return transport_real.Libusb0RealTransport('Goggles_N3 -X', frames), link
+
+
+def test_real_transport_allow_list_blocks_anything_else(monkeypatch):
+    from n3diag.transport_real import NotAllowed
+    frames = frames_of(version_test())
+    tr, link = _real_transport(monkeypatch, [], frames)
+    tr.open()
+    with pytest.raises(NotAllowed):
+        tr.write(build(addr(28, 1), 0x00, 0x4A, b'\x01'))      # e.g. the clock request
+    tr.write(frames[0])
+    with pytest.raises(NotAllowed):
+        tr.write(frames[0])                                   # each approved frame only once
+    assert link.written == [frames[0]]
+    tr.close()
+    assert not link.opened
+
+
+def test_stage1_end_to_end_over_fake_real_link(monkeypatch):
     t = version_test()
-    with pytest.raises(auth.NotAuthorized):
-        check(t, approval(t))
-    monkeypatch.setattr(auth, 'REAL_HARDWARE_ENABLED', True)
-    assert check(t, approval(t)) is None
+    frames = frames_of(t)
+    reply = build(addr(10, 1), 0x00, 0x01, b'\x00\x12' + b'zv300 gl Ver.A'.ljust(29, b'\x00'),
+                  seq=0x2710, attr=0xC0, src=addr(31, 0))
+    push = mockdev.status_push()
+    tr, link = _real_transport(monkeypatch, [b'', push[:10], push[10:] + reply[:7], reply[7:]], frames)
+    res = run(t, tr, observed_fingerprint='fp', observed_firmware='01.00.0900', approval=approval(t),
+              allow_active=True, env={auth.ENV_VAR: t.test_id})
+    assert res.status == 'PASS', res.detail
+    assert link.written == frames and res.unsolicited == 1 and not link.opened
 
 
 def test_used_approval_and_missing_observations_are_refused(monkeypatch):
     monkeypatch.setattr(auth, 'REAL_HARDWARE_ENABLED', True)
     t = version_test()
     with pytest.raises(auth.NotAuthorized, match='already used'):
-        check(t, approval(t), used_ids=['A1'])
+        check(t, approval(t), used_ids=['B003-T-001'])
     with pytest.raises(auth.NotAuthorized, match='no device fingerprint observed'):
         check(t, approval(t, device_fingerprint=None), observed_fingerprint=None)
     with pytest.raises(auth.NotAuthorized, match='no firmware observed'):
@@ -197,3 +268,62 @@ def test_report_summary(tmp_path):
     res = run(manifest_test(), mockdev.n3())
     doc = report([res], str(tmp_path / 'r.json'))
     assert doc['summary']['PASS'] == 1 and (tmp_path / 'r.json').exists()
+
+
+def test_stage1_frame_is_the_reviewed_literal_and_assistant_identical():
+    from n3diag import stage1
+    assert frames_of(version_test()) == [stage1.STAGE1_FRAME]
+    assert stage1.STAGE1_FRAME.hex() == '550d04332a1f1027400001c24a'      # DJI Assistant's S2/S3 frame
+
+
+def test_open_failure_is_reported_and_closes(monkeypatch):
+    class Boom(FakeReal):
+        closed = False
+
+        def open(self):
+            raise RuntimeError('UsbBusy')
+
+        def close(self):
+            Boom.closed = True
+    t = version_test()
+    burned = []
+    res = run(t, Boom(), observed_fingerprint='fp', observed_firmware='01.00.0900', approval=approval(t),
+              allow_active=True, env={auth.ENV_VAR: t.test_id}, on_authorized=lambda: burned.append(1))
+    assert res.status == 'ERROR' and 'UsbBusy' in res.detail and Boom.closed and burned == [1]
+
+
+def test_failed_last_moment_check_aborts_before_open():
+    t = version_test()
+
+    def boom():
+        raise RuntimeError('DJIService started')
+    res = run(t, FakeReal(), observed_fingerprint='fp', observed_firmware='01.00.0900', approval=approval(t),
+              allow_active=True, env={auth.ENV_VAR: t.test_id}, on_authorized=boom)
+    assert res.status == 'REFUSED' and 'DJIService' in res.detail
+
+
+@pytest.mark.parametrize('bad', [123, 'a b c d', 'x', None])
+def test_malformed_approval_ids_are_refused(bad):
+    t = version_test()
+    with pytest.raises(auth.NotAuthorized, match='approval id'):
+        check(t, approval(t, approval_id=bad))
+
+
+def test_malformed_approval_file_is_refused(tmp_path):
+    f = tmp_path / 'a.json'
+    f.write_text('[1, 2]', encoding='utf-8')
+    with pytest.raises(auth.NotAuthorized, match='not a JSON object'):
+        auth.load_approval(str(f))
+    f.write_text('{broken', encoding='utf-8')
+    with pytest.raises(auth.NotAuthorized, match='unreadable'):
+        auth.load_approval(str(f))
+
+
+def test_real_transport_refuses_a_node_of_another_device(monkeypatch):
+    import goggles_usb
+    frames = frames_of(version_test())
+    tr, link = _real_transport(monkeypatch, [], frames)
+    monkeypatch.setattr(goggles_usb, '_product_of', lambda dev: 'Goggles3-OTHER')
+    with pytest.raises(RuntimeError, match='expected device name'):
+        tr.open()
+    assert not link.opened and link.written == []

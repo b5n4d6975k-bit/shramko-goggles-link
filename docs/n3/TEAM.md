@@ -40,7 +40,7 @@ Definitions live in [`.claude/agents/`](../../.claude/agents/) (fork-local):
 **Tooling verified on 2026-12-03 (B002-A):** `start_session` (local; cloud environments
 available: three hosted environments), `send_message` / `SendMessage`, `archive_session`
 (asks the owner to approve), `list_start_targets`, subagents via the Agent tool (with `model`
-override). **Not available:** `send_later` (no deferred-send tool in this environment; scheduled
+override). Fork-local agent roles from `.claude/agents/` are loaded by Claude Code as agent types (`n3-*`, observed 2026-12-03). **Not available:** `send_later` (no deferred-send tool in this environment; scheduled
 wake-ups exist only for `/loop`). Cloud sessions run from the pushed branch and have no access to
 the goggles or this PC's USB stack by construction.
 

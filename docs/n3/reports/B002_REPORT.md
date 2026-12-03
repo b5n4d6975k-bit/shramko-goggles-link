@@ -253,7 +253,7 @@ test/level/fingerprint/firmware/work order/expiry + env var + CLI flag; build sw
 | # | Blocker | Owner of the next step |
 |---|---|---|
 | B1 | No legitimate live inbound video path on stock 0900 | Offline research; DJI |
-| B2 | Owner's menu confirmation of firmware and OTG setting | Owner (requested in B002; answer pending) |
+| B2 | Owner's menu confirmation of firmware and OTG setting | **Resolved after delivery:** owner confirmed `01.00.0900` and "Wired connection to computer" |
 | B3 | Any active communication, even read-only, needs explicit owner approval naming the rule-2 deviation | Owner / reviewer |
 | B4 | No Goggles 3 for regression testing in this fork | Upstream maintainer (G8) |
 | B5 | Real n3diag transport not implemented (by design) | B003, if approved |
@@ -325,7 +325,7 @@ available.
 | Native video path investigated; parser vs pipeline distinguished | Complete | §5, VIDEO_PATHS.md |
 | E420Z assessed at architecture/safety level, without execution | Complete | §7, VIDEO_PATHS.md §4 |
 | Diagnostic framework skeleton: mocks, logging, authorization, timeouts, verification, reporting, protection | Complete | §8 (26 tests) |
-| Owner asked to confirm firmware and OTG via the menu (in Norwegian) | Requested; **answer pending** | — |
+| Owner asked to confirm firmware and OTG via the menu (in Norwegian) | Complete (answered after delivery) | `01.00.0900`, wired connection to computer |
 | Deliverables B002.md, B002_REPORT.md, VIDEO_PATHS.md; docs and progress updated | Complete | — |
 | Governance framework (B002-A) | Complete | §14 |
 | Committed and pushed; no PR | See commit | — |

@@ -27,8 +27,9 @@ This section is authoritative for the *current* state; HARDWARE.md §§1–6 and
 
 | Item | Current state | Evidence |
 |---|---|---|
-| Device | DJI Goggles N3 (`zv300`), bus name `Goggles_N3`, `2CA3:0020`, bcdDevice `0504`, High Speed, behind an ASM107x USB 2.0 hub port | Verified (B001, re-checked B001-A) |
-| Firmware | **`01.00.0900`** (`ZV300_E3T` 10.00.59.41, `ZV300_GFSK` 48.00.07.47) | Verified from the device manifest in a passive capture (B001-A); owner's menu reading requested in B002 |
+| OTG setting | "Wired connection to computer" | Owner, goggles menu (2026-12-03) |
+| Device | DJI Goggles N3 (`zv300`), bus name `Goggles_N3 -<serial>`, `2CA3:0020`, bcdDevice `0504`, High Speed, behind an ASM107x USB 2.0 hub port | Verified (B001, re-checked B001-A) |
+| Firmware | **`01.00.0900`** (`ZV300_E3T` 10.00.59.41, `ZV300_GFSK` 48.00.07.47) | Verified from the device manifest in a passive capture (B001-A) **and confirmed by the owner in the goggles' menu** (2026-12-03) |
 | Vendor-interface driver | DJI `libusb0_device` 5.0.0.7 (`libusb0_device.sys` 1.2.6.0, WHQL) on MI_03–MI_07; `libusb0_device.dll` in System32/SysWOW64 | Verified; installed by the owner's DJI Assistant 2 install, not by this work |
 | DJI software | DJI Assistant 2 (Consumer Drones Series) 2.1.42 installed; closed when not capturing | Verified |
 | State changes by official software | Driver binding (install, Verified). Assistant sends `00/4a` with the PC's date/time on connect (2 of 2 captures; that it *sets the clock* is a Hypothesis from the payload); the goggles push `00/82` about once per second while a host reads MI_04 (first push arrived before any PC reply) and the PC acknowledges each | Observed (B001-A captures) |
