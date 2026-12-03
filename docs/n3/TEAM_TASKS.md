@@ -129,3 +129,17 @@ small local documentation.
 
 Remote-session note (B008): not used. Each task needed the local repo documents together with web
 research, and the results had to be integrated here by the lead in one pass.
+
+## B009 (2026-12-04) — revised scope: final assessment; no hardware
+
+| ID | Task | Assignee | Status |
+|---|---|---|---|
+| B009-L1 | R-015, reversibility categories, D-043 wording | lead | Done |
+| B009-L2 | Truncated-brief cause analysis and safeguard (D-044) | lead | Done |
+| B009-L3 | Verify E420Z user-facing documents line by line | lead | Done (source and access documents deliberately not analysed) |
+| B009-L4 | FCC retrieval links and checklist | lead | Done (HARDWARE_ARCHITECTURE B008.3); page numbers not determinable (403) |
+| B009-L5 | E420Z message | lead + owner | Drafted, then **cancelled** (D-045); never sent |
+| B009-L6 | Final feasibility assessment and closure recommendation | lead | Done (B009_REPORT) |
+
+No subagents were used in B009. After the scope revision the work was a bounded lead assessment from
+existing evidence.

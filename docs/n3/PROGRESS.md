@@ -11,14 +11,12 @@
 | B006 | 2026-12-03 | Delivered, awaiting technical review | No legitimate 0900 acquisition route (Assistant only flashes; mirror locatable but not used; Zethrus holds the files); E420Z reports PC video into N3 on 0900 via root (category c, not adopted); upstream branches ready on 1.4.0 with DCO and QA fixes, full gates green in isolated clones; reply to Andrii published in #7 via `gh` (owner-approved); no DJI contact (D-032); decision gate **B** | [B006_REPORT.md](reports/B006_REPORT.md), [FIRMWARE_ACQUISITION.md](FIRMWARE_ACQUISITION.md), [UPSTREAM_READINESS.md](UPSTREAM_READINESS.md) |
 | B007 | 2026-12-04 | Delivered, awaiting technical review | Collaboration policy (D-039); upstream 1.4.0 write-nothing check on our N3: refused, capture shows nothing sent to MI_03..07, result published in #7 (https://github.com/AndriiShramko/shramko-goggles-link/issues/7#issuecomment-7395157838); stock 0900 has no PC/network/USB video input (raw config via @alkeridrorto-ops, D-040 proposed); hwguard hardened and reviewed; PR branches compatible with current upstream (submission waits for Andrii, DCO and per-PR approval); inventory template; hardware architecture research; B008 needs a policy decision | [B007_REPORT.md](reports/B007_REPORT.md), [DEVICE_CHANGE_INVENTORY_TEMPLATE.md](DEVICE_CHANGE_INVENTORY_TEMPLATE.md) |
 | B008 | 2026-12-04 | Delivered, awaiting technical review | Offline only (D-042). Firmware preservation on 0900 (D-041). RECEIVER_ARCHITECTURE (E420Z path: OMX vc8000d → extra_blending inside the UI process; receiver and access are one risk; target without persistence); DEVICE_SAFETY_ASSESSMENT (persistent changes, unauthenticated listeners, restoration of our unit unverifiable); **NO-GO** for physical privileged-receiver tests (D-043 proposed); hardware follow-up (same platform generation as Goggles 3, Hypothesis); questions for E420Z drafted, not sent | [B008_REPORT.md](reports/B008_REPORT.md), [RECEIVER_ARCHITECTURE.md](RECEIVER_ARCHITECTURE.md), [DEVICE_SAFETY_ASSESSMENT.md](DEVICE_SAFETY_ASSESSMENT.md) |
+| B009 | 2026-12-04 | Delivered (final assessment), awaiting technical review | R-015 recorded; reversibility in four categories (T/P/V/R), NO-GO evidence-dependent; E420Z user-facing docs verified line by line (O4 must be off: confirmed; `/data/dji`, `/data/ui` and listener binding unverified); truncated-brief cause found and safeguard D-044; E420Z message drafted, then **cancelled** (D-045); **no credible path within the restrictions → recommend closing** (D-046), everything preserved | [B009_REPORT.md](reports/B009_REPORT.md) |
 
 ## Open owner actions
 
-1. Decide on B009 (B008 report §10).
-2. When Andrii answers in #7: decide on each PR and confirm the DCO certification.
-3. Optional: approve the exact text of questions to E420Z (RECEIVER_ARCHITECTURE §8) before anything
-   is sent.
-4. Optional, your own choice: read the chip markings in the FCC documents (HARDWARE_ARCHITECTURE
-   B008.3).
-5. Standing rules: firmware stays on 0900 (D-041); no DJI contact (D-032); everything published needs
-   approval of the exact text (D-037).
+1. Decide on closing the project (D-046, B009 report §4).
+2. Optional: back up the local, git-ignored `work/n3/` folder privately (raw captures and logs; never
+   to Git).
+3. Standing while closed or paused: firmware stays on 0900 (D-041); no firmware update in DJI Assistant
+   or DJI Fly; no DJI contact (D-032).

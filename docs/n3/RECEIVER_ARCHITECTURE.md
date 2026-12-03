@@ -52,9 +52,9 @@ goggles were not touched.
 ```
 
 **Constraints the author documents:**
-- The O4 air unit: E420Z's PC-to-goggles document says it *should be off for the cleanest test*. The
-  reason "it shares the display sink" is B008-M's reading of another file (Reported, unconfirmed).
-  Whether it is *required* is Unknown.
+- The O4 air unit must be off during a session. The release notes list "Power off the O4 air unit:
+  it shares the display sink" as a known limit (RELEASE-v1.4.0.md:56–57), and the guide says "should be
+  off" (PC-TO-GOGGLES.md:202–203). Verified (doc), B009.
 - The decoder callback must not feed the sink directly; a ring plus a sink thread is used.
 - A hook library is needed, or `OMX_GetHandle` can stall. The reason is Unknown (Q2).
 

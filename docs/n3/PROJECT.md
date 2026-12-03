@@ -5,6 +5,14 @@
 > (see [DECISIONS.md](DECISIONS.md) D-001/D-002). Upstream's own N3 research lives in
 > [docs/research/n3/](../research/n3/README.md) and is not duplicated here.
 
+## Status (2026-12-04): closure recommended
+
+**Final assessment (B009):** no credible implementation path to PC video on the N3 exists within the
+current project restrictions. Closing is recommended (D-046, proposed).
+- Everything is preserved for a possible reopening on concrete new evidence: research, evidence, tools
+  and the two unsubmitted upstream branches. See [B009_REPORT.md](reports/B009_REPORT.md) §5–6.
+- The goggles stay on firmware 01.00.0900 (D-041).
+
 ## Objective
 
 Extend [Shramko Goggles Link](../../README.md) with native support for **DJI Goggles N3**

@@ -33,9 +33,9 @@ Code (Opus); agents: Sonnet. Status: **delivered, awaiting external technical re
   - The reported tool leaves persistent files in `/vendor`, `/data/dji` and `/data/ui`.
   - It opens unauthenticated listeners during sessions.
   - It works only on 0900 and reportedly fails on 1300.
-  - **Restoration of our own unit could never be verified**, because verification needs the same
-    privileged access. Under D-041 we also do no recovery, so any persistent change would be
-    permanent for our goggles.
+  - Under our current restrictions (D-041, D-042), restoration of our own unit could be neither
+    performed nor verified by us. *(Corrected in B009 after R-015: this is category R "not reversible
+    under our restrictions", not "technically irreversible"; see DEVICE_SAFETY_ASSESSMENT §0.)*
 - **Go/no-go: NO-GO** for any physical test of a privileged receiver on our N3 (§7).
 - **Hardware follow-up:**
   - New platform evidence: `dji,e3t`, kernel 5.4.123-rt, `/dev/dji_display`, and the same plane model
@@ -86,11 +86,11 @@ Code (Opus); agents: Sonnet. Status: **delivered, awaiting external technical re
 
 ## 4. Reversibility assessment
 
-- **Today: not reversible to a verified state.**
-- For **our** unit, restoration can never be shown without privileged reads. Under D-041 no recovery
-  is allowed either.
-- "Reversible" is **Unknown, possibly unknowable** for any given unit. A third-party restoration test
-  would be evidence about that unit and build only.
+- *(Corrected in B009 after R-015; categories in DEVICE_SAFETY_ASSESSMENT §0.)*
+- Published tool: no documented full reversal (P) and no independent restoration evidence (V).
+- Our unit: not reversible or verifiable **under our current restrictions** (R).
+- Technically irreversible (T): only specific changes such as a `/system` write.
+- A third-party restoration test would be evidence about that unit and build only.
 - A factory reset is **not** assumed to clear `/vendor` or other non-user partitions.
 
 ## 5. Remaining technical blockers
@@ -123,7 +123,9 @@ which a privileged path could be judged.
 
 - **NO-GO** for any physical test of a privileged receiver on our N3: installation, access, running,
   recovery or rollback.
-  - **Main reason:** any persistent change would be permanent and unverifiable on our unit.
+  - **Main reason:** under our restrictions, a persistent change on our unit could be neither reversed
+    nor verified by us (category R). The NO-GO is evidence-dependent, not a permanent technical
+    conclusion (corrected in B009).
   - Further reasons: the risks R1–R3, R7a and R9.
 - The necessary (not sufficient) preconditions are listed in DEVICE_SAFETY_ASSESSMENT §6.
   - This report does **not** recommend changing the policy. D-041 and D-042 stand.

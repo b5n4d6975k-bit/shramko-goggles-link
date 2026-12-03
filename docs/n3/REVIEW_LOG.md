@@ -2,6 +2,29 @@
 
 Newest first. Read the latest entry before starting a work order.
 
+## R-015 — External technical review of B008, 2026-12-04
+
+- **Work order:** B008. **Commit reviewed:** `6ef0a65`.
+- **Reviewer:** project architect / independent technical reviewer (ChatGPT), via the owner.
+- **Accepted:**
+  - B008 as a completed research delivery;
+  - the NO-GO for installing or executing E420Z's existing solution on our N3.
+- **Not accepted:** that persistent changes are inherently irreversible. Four categories are now
+  distinguished:
+  - technically irreversible;
+  - no documented reversal;
+  - no independently verified restoration;
+  - not reversible under our restrictions.
+  - The NO-GO is evidence-dependent, not a permanent technical conclusion. Fixed in
+    DEVICE_SAFETY_ASSESSMENT §0/§2/§5/§6, B008_REPORT and D-043.
+- **Approval status:** **Accepted.** B009 authorized (bounded):
+  - a message to E420Z for owner approval;
+  - verification of summary-based evidence against raw sources;
+  - FCC links, pages and checklist for the owner;
+  - PR branches maintained;
+  - investigation of the truncated brief;
+  - no broad research and no unrelated upstream work.
+
 ## R-014 — B008 internal reviews (Sonnet subagents), 2026-12-04
 
 - **Scope:** independent challenge (agent R) of RECEIVER_ARCHITECTURE.md and

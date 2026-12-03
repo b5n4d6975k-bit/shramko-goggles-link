@@ -79,6 +79,15 @@ the goggles or this PC's USB stack by construction.
 5. For code work, create an agent branch from the authorized work-order baseline
    (`n3/<wo>-<topic>` from the current `feature/dji-n3-support` commit).
 6. Record the assignment in [TEAM_TASKS.md](TEAM_TASKS.md).
+7. **Complete-brief check (D-044, B009):**
+   - Every agent brief starts with `BRIEF <id>: complete only if it ends with the line END OF BRIEF <id>`
+     and ends with that exact line.
+   - Agents verify the sentinel first. If it is missing, they stop and report "truncated brief" without
+     working.
+   - The lead also checks the tool result. An agent that started from a truncated brief is stopped and
+     re-briefed in full, or its task is done by the lead; it is never left running.
+   - Briefs on privileged-access topics stay effects-only (what changes, persistence, exposure,
+     recovery). They never ask an agent to read or summarise access or exploit documents.
 
 Agents may talk to each other about shared interfaces where the tooling supports it; they cannot
 expand the authorized scope.

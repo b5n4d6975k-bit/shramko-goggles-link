@@ -71,3 +71,57 @@ settle whether any stock, no-root input exists.
 - Choose the account and the channel before posting.
 
 *The former DJI Support enquiry draft was removed: the project does not contact DJI (D-032).*
+
+---
+
+## Draft: questions to E420Z (B009) — CANCELLED, never sent
+
+**Cancelled on 2026-12-04 by the owner's revised B009 scope (D-045):** no communication with E420Z or
+other new external contributors. The text is kept only as a record.
+
+- **Status:** presented to the owner on 2026-12-04 and not answered. Then **cancelled** (D-045). Nothing was published.
+- **Exact text:** `work/n3/upstream/e420z-issue-body.md`, 1812 bytes, SHA-256 prefix
+  `fd5539f2058890e2`.
+- **Proposed channel:** a new issue in `E420Z/DJI-GOGGLE-N3-ADB-ROOT-SHELL-APP`, titled "Questions about
+  the PC → goggles receiver (source, licence, device changes, restoration)". The alternative is a reply
+  in discussion #10.
+- **Scope:** it asks for documentation-level answers only, never access details (D-042). It makes no
+  commitment for the owner (D-039).
+
+**English (exact text):**
+
+> Hi @E420Z, thank you for publishing the PC → goggles work and your 1080p60 results.
+>
+> I own the DJI Goggles N3 (firmware 01.00.0900) behind `b5n4d6975k-bit/shramko-goggles-link`. So far we have only done read-only N3 research; the results are in AndriiShramko/shramko-goggles-link#7. We don't run root tools on our goggles, but we would like to understand your receiver well enough to judge it, for example for a device-safety review in Andrii's project. Documentation-level answers are all we're after (no access details needed), and please answer only what you want to:
+>
+> 1. **Source:** is the complete source for every device-side binary in the repo (for example `n3h264live.so`, `hook_overlay.so`, the mod loader), and can each one be built from it?
+> 2. **Licence:** which licence covers your own code (for example `mods/h264/h264live.c`)? Which files derive from natartos (AGPL-3.0)? Are there any other third-party dependencies?
+> 3. **Persistent changes:** which files stay on the goggles after a session, and after a power cycle (exact paths)? Is there a documented way to remove all of them?
+> 4. **Restoration:** have you or anyone else checked that the goggles are back to stock after removal (for example file hashes, USB composition, normal menus)?
+> 5. **FPV afterwards:** have you flown normally with an O4 air unit after a PC session and a power cycle?
+> 6. **Latency:** have you measured glass-to-glass latency for PC → goggles?
+> 7. **Independent tests:** has anyone else reproduced the 1080p60 path, and on which firmware?
+> 8. **Network:** which interfaces does the receiver listen on during a session, and is there any authentication?
+> 9. **Collaboration:** would you be open to working with Andrii's project on this, for example notes in `docs/research/n3/` as he suggested in discussion #10?
+>
+> Thanks!
+
+**Norwegian (translation for the owner; not published):**
+
+> Hei @E420Z, takk for at du publiserte PC → briller-arbeidet og 1080p60-resultatene. Jeg eier DJI
+> Goggles N3 (fastvare 01.00.0900) bak `b5n4d6975k-bit/shramko-goggles-link`. Så langt har vi bare gjort
+> lesende N3-forskning (resultater i AndriiShramko/shramko-goggles-link#7). Vi kjører ikke root-verktøy
+> på brillene våre, men vil forstå mottakeren din godt nok til å vurdere den, for eksempel til en
+> sikkerhetsgjennomgang i Andriis prosjekt. Bare svar på dokumentasjonsnivå (ingen tilgangsdetaljer), og
+> svar gjerne bare på det du vil:
+> 1. Komplett kildekode for alle binærfiler på brillene, og om de kan bygges.
+> 2. Lisens for din egen kode, natartos-avledede filer (AGPL-3.0) og andre avhengigheter.
+> 3. Varige filer etter økt og etter omstart (stier), og om alt kan fjernes etter en dokumentert
+>    framgangsmåte.
+> 4. Om noen har kontrollert at brillene er tilbake til original tilstand etter fjerning.
+> 5. Normal flyging med O4 air unit etter en PC-økt og omstart.
+> 6. Målt total forsinkelse fra PC til bilde.
+> 7. Uavhengige gjenskapinger av 1080p60, og på hvilken fastvare.
+> 8. Hvilke grensesnitt mottakeren lytter på, og om det er autentisering.
+> 9. Om han er åpen for samarbeid med Andriis prosjekt (notater i `docs/research/n3/`).
+
