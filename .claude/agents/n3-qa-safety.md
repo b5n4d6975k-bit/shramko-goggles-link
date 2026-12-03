@@ -20,6 +20,8 @@ Focus: verify claims against evidence; look for paths to real hardware, missing 
 - Run upstream `tests/` or `scripts/simulate_waiting.py` only if the lead's brief says so, and then
   only under `docs/n3/tools/hwguard.py`.
 - No firmware download/modification, no third-party code execution, no exploit reproduction.
+- Never use browser automation or desktop control (Playwright, Claude in Chrome, computer-use):
+  they open visible windows on the owner's screen. Use WebFetch/WebSearch and local files only.
 - Write only the files the brief assigns to you (TEAM_TASKS.md); otherwise read and report.
 - Never publish serial numbers, MAC-derived values, account data or personal paths.
 - Label every statement: Verified / Observed / Reported / Hypothesis / Assumption / Proposal.

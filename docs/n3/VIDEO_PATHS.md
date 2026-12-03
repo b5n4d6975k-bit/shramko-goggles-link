@@ -40,7 +40,7 @@ judged against that chain.
 | V7 | File-based: H.264/H.265 MP4 on the microSD, played in the Album | No | microSD (card reader), or USB mass storage when a card is present | Native player (documented) | Works by design for *files*; not live, no head-tracking loop; writing via the goggles' USB storage interface is a write to device storage (needs approval) — a PC card reader avoids touching the goggles | **Likely feasible for recorded clips; not a live path** |
 | V8 | Temporary root + goggles-side receiver (E420Z) | Yes: runtime privilege + `/vendor` and `/data/dji` writes | RNDIS TCP (shell 4444, video 5572) after a stock-service command injection over a libusb0-bound USB interface | Third-party receiver → OMX `vc8000d` → DJI renderer | Claimed working on **0900** (author's bench: 1080p ~60 fps H.264 30 Mbit/s, H.265 20 Mbit/s); unverified here | **Unknown, high risk**; not acceptable upstream as-is (§4) |
 
-| V9 | `remote_playback` work mode (new in 0900: `libWorkModeRemotePlayback.so`, `secondary_liveview_pipe.json`; `remote_playback` enabled in 0900's `dji_media_service.json`) | No | Declares USB `2ca3:1020` interface 3 — another DJI product's composition, not the PC-facing `2ca3:0020` | Liveview pipeline (`OMX.dji.video_reader.wlvdec`, DUSS WL channel → `extra_blending` sink); no URI setter | Enabled, but fed by a DJI device link, not a PC; a PC cannot present itself as that DJI device with the goggles in PC OTG mode | **Unknown → potentially blocked**; worth offline study on 0900 material |
+| V9 | `remote_playback` work mode (new in 0900: `libWorkModeRemotePlayback.so`; its traced pipeline is `latency_first_lvpipe.json` (4,967 → 6,272 B); `secondary_liveview_pipe.json` is also new in 0900 but untraced; `remote_playback` enabled in 0900's `dji_media_service.json`) | No | Declares USB `2ca3:1020` interface 3 — another DJI product's composition, not the PC-facing `2ca3:0020` | Liveview pipeline (`OMX.dji.video_reader.wlvdec`, DUSS WL channel → `extra_blending` sink); no URI setter | Enabled, but fed by a DJI device link, not a PC; a PC cannot present itself as that DJI device with the goggles in PC OTG mode | **Unknown → potentially blocked**; worth offline study on 0900 material |
 
 **0600 → 0900 firmware facts relevant here** (LAP87's per-build file tables — unverified community
 data, 29 entries cross-checked against upstream's own hashes; B002 subagent comparison):
@@ -77,7 +77,7 @@ depends on exploiting a stock service and modifying device storage. V7 is legiti
 | Component | Code | Config | Known stock host command that changes it |
 |---|---|---|---|
 | simulator | parser present; work-mode library a 3,848 B stub (no factory) | `false` | none known (`0b/1a`, `0x52` unresolved; stub makes the flag moot) |
-| dmp (DLNA) | substantive (`libWorkModeDmp`, `libdlna_cast`); `libWorkModeDmp` bytes changed in 0900 | `false` | none known |
+| dmp (DLNA) | substantive (`libWorkModeDmp`, `libdlna_cast`); `libWorkModeDmp` bytes changed in 0900 (untraced); SSDP/HTTP listener never searched; DJI documents DLNA casting only for Goggles 2 | `false` | none known — PC pathway **not demonstrated** (B004) |
 | wifi_cast / wifi_sink / wifi_liveview / dp_sink | libraries for UVC-only and Wi-Fi broadcast exist (7,096 B / 6,800 B; not checked for stubs); others not seen | `false` | none known |
 | uvc_only | library exists; no UVC sink class in the PC-mode descriptors | `false` | none known |
 | hdmi_dp_in | no hardware port | `false` | n/a |
@@ -125,3 +125,19 @@ remount ro, never `/system`).
 4. Do not adopt V8. If the owner wants to pursue a modification route, it needs a separate
    decision record, a risk review per [N3_ROOT_RISKS.md](../research/n3/N3_ROOT_RISKS.md), and
    it would stay outside the upstream contribution unless the maintainer explicitly accepts it.
+
+## 6. B004 additions
+
+- **Exhibit mode (new lead, B004-D):** the stock UI has an SD-card-marker-driven "exhibit" playlist
+  (`checkExhibitMode` / `fetchNextExhibitFile`, upstream N3_UI_IPC.md, 0600). With clips written by a
+  PC **card reader** (no goggles write), this could give near-live file playback (V7 refinement). The
+  marker format is unknown; static analysis of `libapp_util.so` needed.
+- **Mode request reachability:** `dm368_start_live_streaming` / `set_mode_profile` request work mode 4
+  (Wi-Fi broadcast) from a host command (upstream N3_STOCK_SERVICES.md, 0600); whether a disabled
+  `supportable` flag gates such requests is unknown. Not to be tested by sending commands.
+- **Player (B004-B):** player service, Binder wrappers, ffmpeg and `player_cfg.json` unchanged in 0900;
+  `libOmxPlayer.so` −232 B and `dji_media_server` +3.9 KB, `libapp_util.so` +386 KB untraced; only 6 of
+  the media-event handlers were ever decompiled. "No external control" = **not demonstrated**.
+- **remote_playback:** the traced pipeline file is `latency_first_lvpipe.json`; its contents were never
+  read; the wired "vision" route stays open until they are. See [FIRMWARE_0900.md](FIRMWARE_0900.md).
+

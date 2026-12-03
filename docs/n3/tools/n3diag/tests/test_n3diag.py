@@ -341,3 +341,115 @@ def test_real_transport_reads_no_string_descriptors(monkeypatch):
     tr.open()
     assert link.opened
     tr.close()
+
+
+# --- Stage 2 preparation (B004) ---------------------------------------------------------------
+
+def _reply_frames(doc, chunk=256, seq_base=0x2714, header_style='countdown'):
+    """Synthetic 00/4f replies carrying `doc` in 256-byte chunks, as the N3 sends them."""
+    chunks = [doc[i:i + chunk] for i in range(0, len(doc), chunk)]
+    out = {}
+    for i, part in enumerate(chunks):
+        remaining = sum(len(c) for c in chunks[i + 1:])
+        hdr = (bytes([0]) + len(part).to_bytes(2, 'little') + bytes(2) + remaining.to_bytes(4, 'little')
+               if header_style == 'countdown' else bytes(9))
+        out[i] = build(addr(10, 1), 0x00, 0x4F, hdr + part, seq=seq_base + i, attr=0xC0, src=addr(28, 5))
+    return out
+
+
+def _doc_with_formal_at(offset):
+    """Binary prefix sized so that 'formal="01.00.0900"' starts at `offset` in the document."""
+    xml = mockdev.manifest()[mockdev.manifest().find(b'<?xml'):]
+    pos = xml.find(b'formal="')
+    return b'IM*H' + bytes(max(0, offset - pos - 4)) + xml
+
+
+@pytest.mark.parametrize('boundary_shift', [-12, -9, -5, -1, 0, 3, 8])
+def test_manifest_parser_survives_values_split_across_chunks(boundary_shift):
+    from n3diag import manifest
+    doc = _doc_with_formal_at(512 + boundary_shift)        # straddles the 2nd/3rd chunk boundary
+    dev, fw, mods = manifest.parse(manifest.assemble(_reply_frames(doc)))
+    assert (dev, fw) == ('zv300', '01.00.0900') and mods.get('ZV300_E3T') == '10.00.59.41'
+
+
+def test_product_parse_version_is_fragile_at_chunk_boundaries():
+    """Documents the upstream fragility (B002 review): duml.reassemble keeps 16 header bytes per chunk."""
+    import duml
+    doc = _doc_with_formal_at(512 - 5)
+    blob = b''.join(fr for _, fr in sorted(_reply_frames(doc).items()))
+    assert duml.parse_version(blob) != ('zv300', '01.00.0900')
+
+
+def test_product_version_fallback_misreads_xml_declaration():
+    import duml
+    from n3diag import manifest
+    xml = b'<?xml version="1.0" encoding="utf-8"?>\n<dji>\n<device id="zv300">\n</device>\n</dji>\n'
+    frames = _reply_frames(xml)
+    assert duml.parse_version(b''.join(frames.values()))[1] == '1.0'        # upstream fallback bug
+    assert manifest.parse(manifest.assemble(frames))[1] is None              # ours: no firmware claimed
+
+
+def test_manifest_out_of_order_and_missing_chunks():
+    from n3diag import manifest
+    doc = _doc_with_formal_at(300)
+    frames = _reply_frames(doc)
+    shuffled = list(reversed(list(frames.items())))
+    assert manifest.parse(manifest.assemble(shuffled))[:2] == ('zv300', '01.00.0900')
+    partial = {i: f for i, f in frames.items() if i < 1}                    # XML never completes
+    assert manifest.parse(manifest.assemble(partial)) == (None, None, {})
+
+
+def test_stage2_frames_are_assistant_identical_literals():
+    from n3diag import stage1
+    built = frames_of(manifest_test())
+    assert built == stage1.STAGE2_FRAMES and len(built) == 14
+    p = [parse(f) for f in built]
+    assert [x['seq'] for x in p] == list(range(0x2714, 0x2722))
+    assert all((x['src'], x['dst'], x['attr'], x['cmd_set'], x['cmd_id']) == (0x2A, 0xBC, 0x40, 0x00, 0x4F) for x in p)
+    assert [x['payload'][2] for x in p] == list(range(14))
+
+
+def test_stage2_still_disabled_for_real_hardware():
+    assert 'n3.manifest' not in auth.ENABLED_REAL_TESTS
+
+
+def test_manifest_run_over_mock_verifies_modules():
+    res = run(manifest_test(), mockdev.n3())
+    assert res.status == 'PASS' and res.modules.get('ZV300_E3T') == '10.00.59.41'
+
+
+
+def test_chunk_check_accepts_the_real_header_layout():
+    from n3diag import manifest
+    frames = _reply_frames(_doc_with_formal_at(600))
+    state = None
+    for i in sorted(frames):
+        length, state = manifest.check_chunk(frames[i], state)
+    assert state == 0
+
+
+@pytest.mark.parametrize('mutate,needle', [
+    (lambda b: b[:11] + bytes([0x05]) + b[12:], 'status 0x05'),
+    (lambda b: b[:12] + (999).to_bytes(2, 'little') + b[14:], 'declared length'),
+])
+def test_chunk_check_rejects_bad_headers(mutate, needle):
+    from n3diag import manifest
+    fr = _reply_frames(_doc_with_formal_at(600))[0]
+    with pytest.raises(ValueError, match=needle):
+        manifest.check_chunk(mutate(fr))
+
+
+def test_error_reply_aborts_manifest_run_without_further_frames():
+    def bad_reply(req):
+        return [bytes([0x05]) + bytes(8)]                 # status 5, empty chunk
+    dev = mockdev.n3()
+    dev.script[(0x00, 0x4F)] = bad_reply
+    res = run(manifest_test(), dev)
+    assert res.status == 'FAIL' and 'status 0x05' in res.detail and len(dev.sent) == 1
+
+
+def test_manifest_run_stops_when_document_complete():
+    dev = mockdev.n3()
+    res = run(manifest_test(), dev)
+    n_chunks = -(-len(mockdev.manifest()) // mockdev.CHUNK)
+    assert res.status == 'PASS' and len(dev.sent) == n_chunks < 14

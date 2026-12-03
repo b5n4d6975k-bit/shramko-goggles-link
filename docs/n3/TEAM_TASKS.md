@@ -44,3 +44,18 @@ model. From B002-A on, specialised agents use `model: sonnet` unless the lead re
 | B003-L3 | Hardware Stage 1 run (only with owner approval) | technical lead + owner | hardware | L1, T5, T6 | capture-verified result | Done; attempt 2 PASS |
 | B003-L4 | Integration, REMOTE_PLAYBACK.md, B003 report | technical lead | `docs/n3/**` | all | deliverables | Done |
 | 2026-12-03 20:49 (local) | B003 Stage 1 attempt 2 `B003-S1-002` (owner: "Ja, forsøk 2"), run by the owner in an elevated PowerShell | lead + owner | **PASS**: 1 frame out, reply `zv300 gl Ver.A`, capture-verified, no state change, capture stopped cleanly; owner: menu normal |
+
+## B004 (2026-12-03)
+
+| ID | Task | Assignee (kind, model) | Files owned | Depends on | Acceptance | Status |
+|---|---|---|---|---|---|---|
+| B004-A | DLNA functionality | `n3-firmware-research` (Sonnet) | read-only | — | purpose, completeness, activation, direction, PC path | Done (B004 report §3) |
+| B004-B | Native player, `libOmxPlayer.so` 0600→0900 | `n3-video-media` (Sonnet) | read-only | — | source architecture, sources, external control | Done (B004 report §3) |
+| B004-C | 0900 work modes incl. `remote_playback`, simulator | `n3-firmware-research` (Sonnet) | read-only | — | disabled vs missing, gaps | Done (B004 report §3) |
+| B004-E | Firmware 0900 sources + DJI Fly/mobile OTG practicality | `n3-firmware-research` (Sonnet) | read-only | — | sources with size/hash/provenance; Fly capture options | Done (FIRMWARE_0900.md, §6) |
+| B004-D | Independent challenge of A–C | `n3-qa-safety` (Sonnet) | read-only | A, B, C | gaps, unexplored legitimate interfaces | Done (softenings adopted; Exhibit-mode lead) |
+| B004-F | Stage 2 USB review | `n3-usb-duml` (Sonnet) | read-only; n3diag tests | L1 | ranked findings | Done; GO-with-fixes, applied |
+| B004-G | Stage 2 safety review | `n3-qa-safety` (Sonnet) | read-only; n3diag tests | L1 | ranked findings | Done; GO-with-fixes, applied |
+| B004-L1 | Stage 2 preparation (chunk tests, manifest parser, request analysis) | lead | `docs/n3/tools/n3diag/**` | — | tests; reviews F/G | Done (58 tests, dry run OK) |
+| B004-L2 | Passive head-tracking capture tool + session | lead + owner | `docs/n3/tools/n3diag/**`; hardware | — | phase-tagged capture, comparison | Pending |
+| B004-L3 | FIRMWARE_0900.md, UPSTREAM_CONTACT_DRAFT.md, report | lead | `docs/n3/**` | all | deliverables | Pending |

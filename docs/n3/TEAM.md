@@ -71,6 +71,9 @@ One shared physical resource: the owner's DJI Goggles N3.
   [HARDWARE.md §7](HARDWARE.md#7-hardware-safety-restrictions-mandatory-from-b001-in-force-until-revised-by-the-owner) apply.
 - Any physical or GUI step: explicit, timed instructions to the owner in Norwegian; stop and wait
   for confirmation; never wait silently.
+- Agents never use browser automation or desktop control (Playwright, Claude in Chrome,
+  computer-use): it opens visible windows on the owner's screen. Added 2026-12-03 after a B004 research
+  agent opened an automated Chrome window for a web search without notice.
 
 ## 6. Integration and QA (technical lead)
 

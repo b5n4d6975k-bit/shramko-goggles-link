@@ -1,4 +1,8 @@
-"""B003 Stage 1 executor: one read-only DUML request (00/01 -> 31/0) to the owner's N3.
+"""Stage executor (B003 Stage 1, B004 Stage 2): read-only DUML requests to the owner's N3.
+
+--test n3.version  (Stage 1): one 00/01 -> 31/0.
+--test n3.manifest (Stage 2): fourteen 00/4f -> 28/5 (firmware manifest chunks).
+Both are byte-identical to requests DJI Assistant 2 sends on every connect.
 
 Fork-local. Runs ONLY with the owner's explicit approval (approval record + env var + flag) and
 documents a deviation from upstream device-safety rule 2 (a device known as another model gets
@@ -36,6 +40,18 @@ USED = os.path.join(ROOT, 'work', 'n3', 'n3diag', 'used_approvals.txt')
 # The one frame Stage 1 may send, as a literal (independent of the builder): DUML v1, 13 bytes,
 # src 0x2A (10/1) -> dst 0x1F (31/0), seq 0x2710, attr 0x40, cmd_set 0x00, cmd_id 0x01, no payload.
 STAGE1_FRAME = bytes.fromhex('550d04332a1f1027400001c24a')    # byte-identical to DJI Assistant's request
+# Stage 2 (B004, needs its own approval): the 14 manifest requests 00/4f -> 28/5, payload
+# 01 00 <i> 00 00 e8 03 00 00, seq 0x2714..0x2721 -- byte-identical to DJI Assistant's (S2/S3 captures).
+STAGE2_FRAMES = [bytes.fromhex(h) for h in (
+    '551604fc2abc142740004f0100000000e80300005a6f', '551604fc2abc152740004f0100010000e8030000658e',
+    '551604fc2abc162740004f0100020000e803000035a5', '551604fc2abc172740004f0100030000e80300000a44',
+    '551604fc2abc182740004f0100040000e8030000f61c', '551604fc2abc192740004f0100050000e8030000c9fd',
+    '551604fc2abc1a2740004f0100060000e803000099d6', '551604fc2abc1b2740004f0100070000e8030000a637',
+    '551604fc2abc1c2740004f0100080000e8030000d55e', '551604fc2abc1d2740004f0100090000e8030000eabf',
+    '551604fc2abc1e2740004f01000a0000e8030000ba94', '551604fc2abc1f2740004f01000b0000e80300008575',
+    '551604fc2abc202740004f01000c0000e8030000115e', '551604fc2abc212740004f01000d0000e80300002ebf')]
+TESTS = {'n3.version': (runner.version_test, [STAGE1_FRAME]),
+         'n3.manifest': (runner.manifest_test, STAGE2_FRAMES)}
 
 
 def used_ids():
@@ -78,13 +94,16 @@ def main(argv=None):
     ap.add_argument('--firmware', required=True, help="firmware the owner attested from the goggles' menu today")
     ap.add_argument('--i-have-owner-approval', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--test', choices=sorted(TESTS), default='n3.version')
     a = ap.parse_args(argv)
 
-    test = runner.version_test()
+    factory, literal = TESTS[a.test]
+    test = factory()
     frames = runner.frames_of(test)
-    assert frames == [STAGE1_FRAME], 'built frame differs from the reviewed literal'
+    assert frames == literal, 'built frames differ from the reviewed literals'
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    outdir = os.path.join(ROOT, 'work', 'n3', 'runs', f'{stamp}-stage1{"-dry" if a.dry_run else ""}')
+    tag = 'stage1' if a.test == 'n3.version' else 'stage2'
+    outdir = os.path.join(ROOT, 'work', 'n3', 'runs', f'{stamp}-{tag}{"-dry" if a.dry_run else ""}')
     os.makedirs(outdir, exist_ok=True)
     log = JsonLog(os.path.join(outdir, 'events.jsonl'))
     result = {'test': test.test_id, 'frames_sha256': runner.frames_sha256(test),
@@ -101,7 +120,8 @@ def main(argv=None):
         before = hostcheck.snapshot()
         result['before'] = before
         if a.dry_run:
-            print('dry run: preconditions ok; would send exactly', frames[0].hex(), 'to MI_04 (00/01 -> 31/0)')
+            print(f'dry run: preconditions ok; {a.test} would send exactly {len(frames)} frame(s) to MI_04:',
+                  ' '.join(f.hex() for f in frames))
             return _finish(outdir, result, 0)
 
         try:
@@ -114,8 +134,8 @@ def main(argv=None):
         from n3diag.usbcapture import Capture, find_n3_address
         address = find_n3_address()
         before['usbpcap_address'] = address
-        transport = Libusb0RealTransport(dev['bus_name'], [STAGE1_FRAME])
-        pcap = os.path.join(outdir, 'stage1.pcap')
+        transport = Libusb0RealTransport(dev['bus_name'], list(literal))
+        pcap = os.path.join(outdir, f'{tag}.pcap')
 
         def last_moment():
             # burn the approval on attempt (before anything can be sent), then re-check the host
@@ -142,10 +162,13 @@ def main(argv=None):
         after['usbpcap_address'] = find_n3_address()
         changes = hostcheck.diff(before, after)
         result.update(status=res.status, detail=res.detail, unsolicited=res.unsolicited,
+                      model=res.model, firmware=res.firmware, modules=res.modules,
                       dropped_bytes=res.dropped_bytes, steps=res.steps, after=after, state_changes=changes,
                       sent_by_transport=[f.hex() for f in transport.sent])
-        result['capture'] = _verify_capture(pcap, frames)
-        ok = (res.status == 'PASS' and not changes and result['capture']['ok'])
+        sent = list(transport.sent)
+        result['sent_is_prefix_of_approved'] = sent == list(literal)[:len(sent)]
+        result['capture'] = _verify_capture(pcap, sent)
+        ok = (res.status == 'PASS' and not changes and result['capture']['ok'] and result['sent_is_prefix_of_approved'])
         print(res.status, res.detail, '| state changes:', changes or 'none', '| capture:', result['capture'])
         return _finish(outdir, result, 0 if ok else (2 if res.status == 'REFUSED' else 1))
 
@@ -188,15 +211,21 @@ def _verify_capture(pcap, frames):
                 streams[ep].append((t, data))
         out_frames = [fr for _, fr, _ok in dcs.frames(streams[0x04], 0x04)]
         in_frames = [fr for _, fr, _ok in dcs.frames(streams[0x85], 0x85)]
-        replies = [fr for fr in in_frames if fr[9:11] == b'\x00\x01' and fr[8] & 0x80]
+        # every approved request must have exactly one matching reply (same seq, from its dst, reply bit)
+        matched = 0
+        for f in frames:
+            want_src, seq, kind = f[5], f[6:8], f[9:11]
+            if any(r[4] == want_src and r[6:8] == seq and r[9:11] == kind and r[8] & 0x80 for r in in_frames):
+                matched += 1
+        replies = [fr for fr in in_frames if fr[9:11] == bytes([0x00, 0x01]) and fr[8] & 0x80]
         version_text = ''
         if replies:
             version_text = ''.join(chr(c) if 32 <= c < 127 else ' ' for c in replies[0][11:-2]).strip()
         control, risky = _control_audit(pcap)
-        return {'out_frames': len(out_frames), 'out_equal_approved': [f in frames for f in out_frames],
-                'in_frames': len(in_frames), 'version_reply': redact(version_text),
+        return {'out_frames': len(out_frames), 'out_exactly_approved_in_order': out_frames == list(frames),
+                'in_frames': len(in_frames), 'replies_matched': matched, 'version_reply': redact(version_text),
                 'control_requests': control, 'risky_control_requests': risky,
-                'ok': len(out_frames) == len(frames) and all(f in frames for f in out_frames) and not risky}
+                'ok': out_frames == list(frames) and matched == len(frames) and not risky}
     except Exception as e:  # noqa: BLE001 - a broken capture must never look like a pass
         return {'ok': False, 'error': repr(e)}
 

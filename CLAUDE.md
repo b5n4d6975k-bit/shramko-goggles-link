@@ -78,6 +78,8 @@ merge into `main` and no upstream PR without explicit approval.
 - Every subagent inherits all safety restrictions in this file. **Only the main agent
   coordinates physical hardware access; subagents never communicate with the connected
   goggles** (no USB/DUML, no RNDIS traffic, no launcher, no DJI software, no driver changes).
+- Subagents never use browser automation or desktop control (Playwright, Claude in Chrome,
+  computer-use); it opens visible windows on the owner's screen. Web research uses WebFetch/WebSearch.
 - Each delivery report lists the subagents used, their findings and any unresolved
   disagreements.
 

@@ -26,3 +26,6 @@ Chronological record of what was actually done, by whom, with results. Newest la
 | ~20:25 | B003 | lead | Name check replaced by PnP identity + exact libusb0 node picture; capture wrapper rewritten; 40 tests; passive capture self-test | Self-test again produced an elevated USBPcapCMD (owner's UAC Yes); stopped by the owner |
 | 20:49 | B003 | owner + lead | Stage 1 attempt 2 from owner's elevated PowerShell | **PASS**; capture-verified; no state change |
 | ~20:56 | B003 | lead | Full guarded gates; B003 report and docs | all gates pass (G4 702/1 skipped, 0 guard hits); n3diag 40 |
+| ~21:00 | B004 | 4 Sonnet agents (A/C, B, E) + later D, F, G | Media research, firmware sources, challenge, Stage 2 reviews | Integrated; one agent used Playwright for a Google search (visible window; owner noticed) → closed, artifacts deleted, rule D-027 |
+| ~21:15 | B004 | lead | `n3diag.manifest` (robust parser + chunk validation), Stage 2 literals (Assistant-identical), per-reply abort, capture checks, head-tracking capture tool, FIRMWARE_0900.md, upstream draft | 58 tests; Stage 2 dry run OK |
+

@@ -2,6 +2,27 @@
 
 Newest first. Read the latest entry before starting a work order.
 
+## R-006 — B004 internal reviews (Sonnet subagents), 2026-12-03
+
+- **Scope:** Stage 2 USB/DUML (F), Stage 2 safety (G), challenge of media research (D).
+- **Findings:** F GO-with-fixes (required: abort on reply status/header anomaly; recommended: length
+  and remaining consistency); G GO-with-fixes (exact ordered OUT match, reply count check, docstring,
+  test updates); D: soften "no PC pathway" to "not demonstrated", keep wired remote_playback route
+  open, new Exhibit-mode lead, ask upstream and put the archive decision to the owner.
+- **Disposition:** all applied (D-023…D-026). One G suggestion (check chunk index in the reply header)
+  not applicable: the header carries remaining bytes, not an index (F's decode); seq matching covers it.
+- **Approval status:** internal; external review of B004 pending.
+
+## R-005 — External technical review of B003, 2026-12-03
+
+- **Work order:** B003. **Commits reviewed:** `5d93947`, `2f99238`.
+- **Reviewer:** project architect / independent technical reviewer (ChatGPT), via the owner.
+- **Findings:** independent PC→N3 DUML communication through the existing DJI driver is demonstrated;
+  the primary objective remains live PC video; identification work must not displace it.
+- **Approval status:** **Accepted.** B004 authorized (firmware evidence, media pipeline research,
+  Stage 2 preparation with separate approval, passive head-tracking capture, DJI Fly assessment,
+  upstream contact draft).
+
 ## R-004 — B003 internal reviews (Sonnet subagents), 2026-12-03
 
 - **Work order:** B003. **Scope:** real transport, Stage 1 executor, hardware-safety boundary (T5);

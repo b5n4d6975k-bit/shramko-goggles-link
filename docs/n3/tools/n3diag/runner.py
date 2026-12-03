@@ -18,11 +18,11 @@ import time
 
 from . import auth
 from .log import JsonLog
-from .transport import FrameStream, TransportTimeout, addr, build, duml, is_simulated, parse
+from . import manifest as manifest_mod
+from .transport import FrameStream, TransportTimeout, addr, build, is_simulated, parse
 
 EXPECTED_MODEL = 'zv300'
 FIRMWARE_ALLOW = {'01.00.0900'}          # the owner's verified firmware (B001-A capture)
-SEQ_BASE = 0x270F                        # first frame seq 0x2710, as DJI Assistant (B003-T6 F4)
 
 
 @dataclasses.dataclass
@@ -45,11 +45,15 @@ class DiagTest:
     deadline_s: float = 5.0
     description: str = ''
     verify_identity: bool = False
+    seq_base: int = 0x2710               # seq of the first frame (Assistant-identical per test)
+    # reply_check(i, reply_frame, state) -> 'continue' | 'done'; raising ValueError aborts the run
+    # immediately (no further frames are sent). B004-F: validate manifest chunks before going on.
+    reply_check: object = None
 
 
 def frames_of(test):
     """The exact frames the test sends, in order (seq numbers included)."""
-    return [build(s.dst, s.cmd_set, s.cmd_id, s.payload, seq=SEQ_BASE + i + 1, attr=s.attr)
+    return [build(s.dst, s.cmd_set, s.cmd_id, s.payload, seq=test.seq_base + i, attr=s.attr)
             for i, s in enumerate(test.steps)]
 
 
@@ -72,8 +76,17 @@ def version_test():
 def manifest_test(chunks=14):
     steps = [Step(f'manifest 00/4f #{i}', addr(28, 5), 0x00, 0x4F,
                   bytes([0x01, 0x00, i, 0x00, 0x00, 0xE8, 0x03, 0x00, 0x00])) for i in range(chunks)]
+    # seq 0x2714.. as DJI Assistant (its 00/4f requests follow 00/01, 00/51, 00/32 x2)
     return DiagTest('n3.manifest', auth.Level.ACTIVE_READONLY, steps, deadline_s=8.0,
-                    description='chunked firmware manifest 00/4f from 28/5', verify_identity=True)
+                    description='chunked firmware manifest 00/4f from 28/5', verify_identity=True,
+                    seq_base=0x2714, reply_check=_manifest_chunk_check)
+
+
+def _manifest_chunk_check(i, frame, state):
+    """Header must be valid and 'remaining' must count down; stop sending once the document is complete."""
+    length, remaining = manifest_mod.check_chunk(frame, state.get('remaining'))
+    state['remaining'] = remaining
+    return 'done' if remaining == 0 else 'continue'
 
 
 @dataclasses.dataclass
@@ -86,6 +99,7 @@ class Result:
     unsolicited: int = 0
     dropped_bytes: int = 0
     steps: list = dataclasses.field(default_factory=list)
+    modules: dict = dataclasses.field(default_factory=dict)
 
 
 def _is_reply_to(p, step, seq):
@@ -110,7 +124,8 @@ def run(test, transport, log=None, *, observed_fingerprint=None, observed_firmwa
         return Result(test.test_id, 'REFUSED', str(e))
     res = Result(test.test_id, 'PASS')
     stream = FrameStream()
-    payloads = bytearray()
+    replies = {}
+    check_state = {}
     try:
         if on_authorized is not None:
             on_authorized()
@@ -122,7 +137,7 @@ def run(test, transport, log=None, *, observed_fingerprint=None, observed_firmwa
         transport.open()
         t_end = time.monotonic() + test.deadline_s    # deadline starts after opening (B003-T6 F1)
         for i, (step, frame) in enumerate(zip(test.steps, frames_of(test))):
-            seq = SEQ_BASE + i + 1
+            seq = test.seq_base + i
             if time.monotonic() > t_end:
                 res.status, res.detail = 'TIMEOUT', f'overall deadline {test.deadline_s} s'
                 break
@@ -141,11 +156,21 @@ def run(test, transport, log=None, *, observed_fingerprint=None, observed_firmwa
                     p = parse(fr)
                     if _is_reply_to(p, step, seq):
                         got += 1
-                        payloads.extend(fr)
+                        replies.setdefault(i, fr)
                     else:
                         res.unsolicited += 1
             res.steps.append({'step': step.name, 'replies': got})
             log.event('reply', step=step.name, frames=got)
+            if test.reply_check is not None:
+                try:
+                    verdict = test.reply_check(i, replies[i], check_state)
+                except ValueError as e:
+                    res.status, res.detail = 'FAIL', f'{step.name}: reply check failed: {e}; no further frames sent'
+                    log.event('reply_check_failed', step=step.name, detail=str(e))
+                    break
+                if verdict == 'done':
+                    log.event('complete', step=step.name)
+                    break
     except TransportTimeout as e:
         res.status, res.detail = 'TIMEOUT', str(e)
         log.event('timeout', detail=str(e))
@@ -156,7 +181,7 @@ def run(test, transport, log=None, *, observed_fingerprint=None, observed_firmwa
         transport.close()
     res.dropped_bytes = stream.dropped
     if res.status == 'PASS' and test.verify_identity:
-        res.model, res.firmware = duml.parse_version(bytes(payloads))
+        res.model, res.firmware, res.modules = manifest_mod.parse(manifest_mod.assemble(replies))
         res.status, res.detail = verify_identity(res.model, res.firmware)
     log.event('test_end', test=test.test_id, status=res.status, detail=res.detail, model=res.model,
               firmware=res.firmware, unsolicited=res.unsolicited, dropped_bytes=res.dropped_bytes)

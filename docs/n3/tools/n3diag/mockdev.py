@@ -1,8 +1,8 @@
 """A synthetic N3 for n3diag: reply shapes follow the B001-A capture, contents are made up.
 
 No captured bytes are reused. Like the real reply, the manifest starts with a binary container
-(here a synthetic 'IM*H'-tagged blob) before the </dji> text, is served in 256-byte chunks with a
-9-byte chunk header whose counter counts down, and the goggles push an unsolicited 00/82 status
+(here a synthetic 'IM*H'-tagged blob) before the </dji> text, is served in 256-byte chunks with the
+observed 9-byte chunk header (status, length, remaining bytes), and the goggles push an unsolicited 00/82 status
 frame. There is no serial number anywhere.
 """
 from __future__ import annotations
@@ -35,8 +35,9 @@ def n3(model='zv300', firmware='01.00.0900', silent=(), latency_s=0.0, push=True
     def manifest_reply(req):
         i = req[2] if len(req) > 2 else 0
         part = chunks[i] if i < len(chunks) else b''
-        left = max(0, len(chunks) - 1 - i)
-        return [bytes([0, 0, 1, 0, 0, 0x20, left, 0, 0]) + part]
+        remaining = sum(len(c) for c in chunks[i + 1:]) if i < len(chunks) else 0
+        # real layout (B004-F): 00 | len u16 LE | 00 00 | remaining u32 LE
+        return [bytes([0]) + len(part).to_bytes(2, 'little') + bytes(2) + remaining.to_bytes(4, 'little') + part]
 
     script = {
         (0x00, 0x01): [b'\x00\x12' + ('%s gl Ver.A' % model).encode().ljust(29, b'\x00')],
