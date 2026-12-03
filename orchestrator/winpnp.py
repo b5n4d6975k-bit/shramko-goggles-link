@@ -318,10 +318,16 @@ def dji_devices(nodes=None):
     return out
 
 
+def short_name(bus_name):
+    """Bus name without the serial number: 'Goggles3-<serial>' -> 'Goggles3'. Windows reports the
+    DJI Goggles N3 as 'Goggles_N3 -<serial>' (space before the dash), so the result is stripped."""
+    return (bus_name or '').split('-')[0].strip()
+
+
 def _chosen(dev, bus_name, port):
     if bus_name:
         want = bus_name.strip().lower()
-        if want not in (dev['bus_name'].lower(), dev['bus_name'].split('-')[0].lower()):
+        if want not in ((dev['bus_name'] or '').lower(), short_name(dev['bus_name']).lower()):
             return False
     return not port or port.strip().lower() == dev['port'].lower()
 
@@ -367,7 +373,7 @@ def goggles_name(nodes):
     """What the goggles call themselves on USB, without the serial number ('Goggles3'), or ''."""
     for n in nodes or []:
         if n['mi'] is None and n.get('bus_name'):
-            return n['bus_name'].split('-')[0]
+            return short_name(n['bus_name'])
     return ''
 
 
@@ -394,7 +400,7 @@ def usb_label(node):
     """Short human name of a USB device for messages."""
     dji = node['vid'] == 0x2CA3
     bus = node.get('bus_name') or ''
-    name = (bus.split('-')[0] if dji else bus) or node['name'] or 'unnamed device'   # DJI appends the serial number
+    name = (short_name(bus) if dji else bus) or node['name'] or 'unnamed device'   # DJI appends the serial number
     if node['vid'] is None:
         return name
     return '%s (%sUSB id %04X:%04X)' % (name, 'DJI, ' if dji else '', node['vid'], node['pid'] or 0)
@@ -415,7 +421,7 @@ def known_goggles():
     out = []
     for n in usb_nodes(present=False):
         if n['mi'] is None and VIDPID in n['id'].upper() and _is_goggles_name(n['bus_name']):
-            name = n['bus_name'].split('-')[0]
+            name = short_name(n['bus_name'])
             if name not in out:
                 out.append(name)
     return out

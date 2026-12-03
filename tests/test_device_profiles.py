@@ -139,6 +139,49 @@ def test_two_goggles3_need_a_choice():
     assert winpnp.pick_device(nodes, bus_name='Goggles3-B')['serial'] == 'G3SERIAL2'
 
 
+def test_n3_name_with_space_before_dash_is_normalised():
+    # a real N3 reports 'Goggles_N3 -<serial>' (space before the dash); Goggles 3 has none
+    import winpnp
+    assert winpnp.short_name('Goggles_N3 -N3SERIAL1') == 'Goggles_N3'
+    assert winpnp.short_name('Goggles3-G3SERIAL2') == 'Goggles3'
+    assert winpnp.short_name(None) == ''
+    n3 = _dev('N3SERIAL1', 'Goggles_N3 -N3SERIAL1', INTEGRA_LAYOUT)
+    g3 = _dev('G3SERIAL2', 'Goggles3-G3SERIAL2', G3_STOCK)
+    for want in ('Goggles_N3', 'goggles_n3', 'Goggles_N3 -N3SERIAL1'):
+        dev = winpnp.pick_device(n3 + g3, bus_name=want)
+        assert dev['serial'] == 'N3SERIAL1', want
+        assert dev['verdict'] == 'not_zv902'           # still refused: no packet goes to an N3
+    assert winpnp.pick_device(n3, bus_name='Goggles_N3')['verdict'] == 'not_zv902'
+    assert winpnp.goggles_name(n3) == 'Goggles_N3'
+    # Goggles 3 selection and names are unchanged
+    assert winpnp.pick_device(n3 + g3, bus_name='Goggles3')['serial'] == 'G3SERIAL2'
+    assert winpnp.pick_device(n3 + g3, bus_name='Goggles3-G3SERIAL2')['verdict'] == 'zv902'
+    assert winpnp.goggles_name(g3) == 'Goggles3'
+
+
+
+def test_short_name_edge_cases():
+    import winpnp
+    for bus, want in (('', ''), (None, ''), ('Goggles3-A-B', 'Goggles3'), ('DJI Goggles 3', 'DJI Goggles 3'),
+                      ('Goggles_N3  -X', 'Goggles_N3'), ('-X', '')):
+        assert winpnp.short_name(bus) == want, bus
+
+
+def test_n3_label_and_known_goggles_without_trailing_space(monkeypatch):
+    import winpnp
+    node = {'vid': 0x2CA3, 'pid': 0x0020, 'bus_name': 'Goggles_N3 -N3SERIAL1', 'name': 'USB Composite Device'}
+    assert winpnp.usb_label(node) == 'Goggles_N3 (DJI, USB id 2CA3:0020)'
+    nodes = _dev('N3SERIAL1', 'Goggles_N3 -N3SERIAL1', INTEGRA_LAYOUT) + _dev('G3SERIAL2', 'Goggles3-G3SERIAL2', G3_STOCK)
+    monkeypatch.setattr(winpnp, 'usb_nodes', lambda present=True: nodes)
+    assert winpnp.known_goggles() == ['Goggles_N3', 'Goggles3']
+
+
+def test_chosen_tolerates_a_node_without_bus_name():
+    import winpnp
+    dev = {'bus_name': None, 'port': 'Port_#0001'}
+    assert winpnp._chosen(dev, 'Goggles3', None) is False
+    assert winpnp._chosen(dev, None, 'Port_#0001') is True
+
 def test_open_marks_links_from_pnp():
     import goggles_usb
 
