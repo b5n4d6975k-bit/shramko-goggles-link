@@ -21,6 +21,7 @@ if _ORCH not in sys.path:
 
 DLL = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32', 'libusb0_device.dll')
 EP_OUT, EP_IN, IFACE = 0x04, 0x85, 4
+EXPECTED_NODES = 5
 
 
 class NotAllowed(PermissionError):
@@ -53,9 +54,13 @@ class Libusb0RealTransport:
         if adb or len(links) != 1:
             raise RuntimeError(f'expected exactly one MI_04 link (0x04/0x85), got {len(links)}; adb={adb}; '
                                f'nodes={n}; layout={layout}')
-        product = goggles_usb._product_of(links[0].dev) or ''
-        if _norm(product) != _norm(self.bus_name):    # tolerant of the space before '-' (B002 finding)
-            raise RuntimeError('MI_04 node does not belong to the expected device name')
+        # B003 Stage 1 attempt 1 showed that on DJI's libusb0_device each interface is its own node whose
+        # iProduct index points at the INTERFACE string ('BULK Interface', index 12), so the device name
+        # cannot be checked here. Identity comes from PnP instead (caller: exactly one DJI 2CA3:0020
+        # device, named Goggles_N3, descriptor fingerprint, re-checked just before open). Here we require
+        # the N3's exact libusb0 picture: five DJI nodes (MI_03..MI_07) and one 0x04/0x85 link on iface 4.
+        if n != EXPECTED_NODES:
+            raise RuntimeError(f'expected {EXPECTED_NODES} DJI libusb0 nodes (MI_03..MI_07), found {n}')
         self.link = links[0]
         self.link.open()                          # claim_interface(4); UsbBusy if another program holds it
 

@@ -10,7 +10,7 @@ with the physical goggles attached, without ever sending an unapproved command.
 | T0 Offline unit | pytest with fakes (`tests/`), upstream gates G1–G6, LINKS; n3diag tests | No | Claude, CI | **B002: all gates pass** via `gates_guarded.py` (G4 702 passed / 1 skipped, 0 guard hits); n3diag 26 tests pass |
 | T1 Passive inventory | PnP/SetupAPI, descriptor dump via hub IOCTL, NDIS/disk state, event log | Yes (connected) | Claude | **Done in B001** ([tools/win_usb_descriptors.py](tools/win_usb_descriptors.py)) |
 | T2 Passive capture | USBPcap capture restricted to the N3 (`--devices <addr>`); tshark + `duml_capture_summary.py` offline | Yes | Claude | **Done in B001-A** (S0, S2, S3) |
-| T3 Bounded active probe | Single owner-approved request (e.g. DUML identity `00/ff`) with deadline, one attempt, before/after state check | Yes | Claude after per-action approval | Not authorized |
+| T3 Bounded active probe | Single owner-approved request with deadline, one attempt, before/after state check, capture | Yes | Lead after per-action approval | **B003 Stage 1 done** (`00/01`; attempt 1 aborted safely, attempt 2 PASS). Stage 2 (`00/4f`) not authorized |
 | T4 Functional | Video/picture tests with visual confirmation | Yes | Claude + owner eyes | Not authorized; no path exists |
 | T5 Regression | Goggles 3 gates + live G8 | Goggles 3 | Upstream maintainer | No Goggles 3 in this fork |
 

@@ -19,3 +19,10 @@ Chronological record of what was actually done, by whom, with results. Newest la
 | ~18:50 | B002 | lead | Applied review findings: hwguard v2 (sockets, subprocess, hit counter) + `gates_guarded.py`; n3diag hardening (26 tests); capture tool drop counter + redaction; evidence JSON provenance note; doc wording; bus-name space verified (`Goggles_N3 -`) | n3diag 26 passed; ruff clean |
 | ~18:55 | B002 | lead | Resolved reviewer disagreement: 18/18 discovery frames byte-identical to `enable_plan()[:18]` in S2 and S3 | Technical reviewer upheld |
 | ~19:00 | B002 | lead | Full guarded gate run (`gates_guarded.py`); B002 report, VIDEO_PATHS, governance docs | See B002 report §2 |
+| ~19:10 | B003 | 4 Sonnet agents (parallel) | remote_playback; media architecture; head tracking; independent challenge | Integrated (REMOTE_PLAYBACK.md, VIDEO_PATHS.md revision, B003 report) |
+| ~19:15 | B003 | lead | Real libusb0 transport, host checks, lock, capture wrapper, Stage 1 executor; dry run on host | Dry run OK |
+| ~19:20 | B003 | 2 Sonnet reviewers | Safety + USB review of Stage 1 | GO-with-fixes; all fixes applied; 39 tests |
+| 19:25 | B003 | lead (owner approved) | Stage 1 attempt 1 | Aborted in open() before any write (libusb0 node name check); capture: 0 MI_04 bulk data, only 5×GET_CONFIGURATION + 2×GET_DESCRIPTOR(string); no state change; USBPcapCMD ended elevated (owner's UAC Yes) and had to be stopped by the owner |
+| ~20:25 | B003 | lead | Name check replaced by PnP identity + exact libusb0 node picture; capture wrapper rewritten; 40 tests; passive capture self-test | Self-test again produced an elevated USBPcapCMD (owner's UAC Yes); stopped by the owner |
+| 20:49 | B003 | owner + lead | Stage 1 attempt 2 from owner's elevated PowerShell | **PASS**; capture-verified; no state change |
+| ~20:56 | B003 | lead | Full guarded gates; B003 report and docs | all gates pass (G4 702/1 skipped, 0 guard hits); n3diag 40 |

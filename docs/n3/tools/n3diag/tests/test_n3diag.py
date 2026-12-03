@@ -19,7 +19,10 @@ from n3diag.runner import (DiagTest, Step, frames_of, frames_sha256, manifest_te
 from n3diag.transport import FrameStream, MockTransport, addr, build, parse  # noqa: E402
 
 EVIDENCE = os.path.abspath(os.path.join(HERE, '..', '..', '..', 'evidence', 'b001a-assistant-discovery-summary.json'))
-NOW = dt.datetime(2026, 12, 3, 18, 0, tzinfo=dt.timezone.utc)
+
+
+def _now():
+    return dt.datetime.now(dt.timezone.utc)
 
 
 class FakeReal:
@@ -30,8 +33,8 @@ class FakeReal:
 def approval(test, **over):
     base = dict(test_id=test.test_id, level=test.level.name, work_order='B00X', approval_id='B003-T-001',
                 frames_sha256=frames_sha256(test), device_fingerprint='fp', firmware='01.00.0900',
-                issued_utc=(NOW - dt.timedelta(minutes=5)).isoformat(),
-                expires_utc=(NOW + dt.timedelta(minutes=55)).isoformat())
+                issued_utc=(_now() - dt.timedelta(minutes=5)).isoformat(),
+                expires_utc=(_now() + dt.timedelta(minutes=55)).isoformat())
     base.update(over)
     return base
 
@@ -39,7 +42,7 @@ def approval(test, **over):
 def check(test, appr, **kw):
     args = dict(real_device=True, has_send_steps=True, frames_sha256=frames_sha256(test),
                 observed_fingerprint='fp', observed_firmware='01.00.0900', approval=appr,
-                allow_active=True, env={auth.ENV_VAR: test.test_id}, now=NOW)
+                allow_active=True, env={auth.ENV_VAR: test.test_id}, now=_now())
     args.update(kw)
     return auth.check(test.test_id, test.level, **args)
 
@@ -319,11 +322,22 @@ def test_malformed_approval_file_is_refused(tmp_path):
         auth.load_approval(str(f))
 
 
-def test_real_transport_refuses_a_node_of_another_device(monkeypatch):
+def test_real_transport_refuses_an_unexpected_libusb0_picture(monkeypatch):
     import goggles_usb
     frames = frames_of(version_test())
     tr, link = _real_transport(monkeypatch, [], frames)
-    monkeypatch.setattr(goggles_usb, '_product_of', lambda dev: 'Goggles3-OTHER')
-    with pytest.raises(RuntimeError, match='expected device name'):
+    monkeypatch.setattr(goggles_usb, '_libusb0_links', lambda dll, wanted, bus_name='', strict=False:
+                        ([link], ['4 ff/43/01'], False, 10, 'dji'))      # e.g. two DJI devices
+    with pytest.raises(RuntimeError, match='expected 5 DJI libusb0 nodes'):
         tr.open()
     assert not link.opened and link.written == []
+
+
+def test_real_transport_reads_no_string_descriptors(monkeypatch):
+    import goggles_usb
+    frames = frames_of(version_test())
+    tr, link = _real_transport(monkeypatch, [], frames)
+    monkeypatch.setattr(goggles_usb, '_product_of', lambda dev: (_ for _ in ()).throw(AssertionError('no')))
+    tr.open()
+    assert link.opened
+    tr.close()

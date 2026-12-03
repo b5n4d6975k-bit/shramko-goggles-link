@@ -37,6 +37,16 @@ def short_name(bus_name):
 existing Goggles 3 tests unchanged. No packet behaviour changes (the N3 stays refused), so this part
 should not need the goggles-safety review beyond the normal one.
 
+### A2 — libusb0 per-interface product string (new, B003)
+
+**Finding (Verified on N3 with DJI's `libusb0_device`, B003 Stage 1 attempt 1 capture):** each
+interface is a separate libusb0 node; pyusb's `dev.iProduct` on the MI_04 node is string index 12,
+the interface string `BULK Interface`, not the device name. `goggles_usb._libusb0_links` compares
+that string with the PnP bus name when `bus_name` is given or `strict` is set, so such nodes are
+skipped (`goggles_usb.py:236-240`). **Hypothesis for Goggles 3:** the same driver may make
+`--goggles <name>` or the two-device strict mode fail to find the link there too; this fork has no
+Goggles 3 to confirm. Worth a maintainer check before Part A is merged.
+
 ## Part B — Identification-only N3 path (later, needs the goggles-safety review)
 
 **Goal:** when an N3 is connected, the app can say "DJI Goggles N3, firmware 01.00.0900, PC video not
@@ -44,8 +54,8 @@ supported yet" instead of only "not supported", using the same read-only request
 on every connect.
 
 **Prerequisites before proposing it upstream:**
-1. Fork evidence: B003 Stage 1 (`00/01` → 31/0) passed with capture verification; Stage 2
-   (`00/4f` manifest) passed separately with its own approval.
+1. Fork evidence: B003 Stage 1 (`00/01` → 31/0) **passed** with capture verification
+   (2026-12-03); Stage 2 (`00/4f` manifest) still needs its own approval and run.
 2. A fakes-based test suite (reuse `docs/n3/tools/n3diag` mocks as fixtures, rewritten to upstream
    conventions under `tests/`).
 3. The maintainer's agreement to relax device-safety rule 2 for **exactly** these requests to a device

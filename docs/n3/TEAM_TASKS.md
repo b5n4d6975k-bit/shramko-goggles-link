@@ -25,18 +25,22 @@ model. From B002-A on, specialised agents use `model: sonnet` unless the lead re
 | 2026-12-03 17:10–17:25 | B001 passive discovery | lead | read-only queries, standard descriptors |
 | 2026-12-03 17:45–17:53 | B001-A passive captures with DJI Assistant | lead | USBPcap `--devices 13`; Assistant launched with owner authorization |
 | B002 | none | — | no device communication in B002 |
+| 2026-12-03 19:25:53–19:26 (local) | B003 Stage 1 attempt `B003-S1-001` (owner: "Ja, kjør trinn 1") | lead | aborted in `open()` before any bulk write: MI_04 node product string did not match; transport sent 0 frames; no state change; approval burned; the elevated USBPcapCMD child kept running and needs the owner to stop it |
+| 2026-12-03 ~20:27 (local) | Passive capture self-test of the revised capture wrapper (no request sent) | lead | USBPcapCMD (manifest `asInvoker`) again ended up as an elevated process (PID 2932; UAC policy: consent prompt on secure desktop) and could not be stopped from the non-elevated session; owner asked to stop it and to say whether a UAC dialog appeared |
+| 2026-12-03 (after 20:27) | Owner stopped PID 2932 via Task Manager | owner | Owner confirms a UAC consent dialog appeared and was answered **Yes** (the elevation was not announced in advance — process gap, now covered by the CLAUDE.md interaction rules) |
 
 ## B003 (2026-12-03)
 
 | ID | Task | Assignee (kind, model) | Files owned | Depends on | Acceptance | Status |
 |---|---|---|---|---|---|---|
-| B003-T1 | `remote_playback` deep-dive (§5) | `n3-firmware-research` (Sonnet) | read-only; scratch only | — | sourced answers to all §5 questions | Assigned |
-| B003-T2 | Firmware media architecture + alternative receivers (§6, §9) | `n3-video-media` (Sonnet) | read-only; scratch only | — | sourced report; parser vs pipeline | Assigned |
-| B003-T3 | Head tracking / IMU (§7) | `n3-usb-duml` (Sonnet) | read-only; may read git-ignored captures | — | evidence-labelled feasibility | Assigned |
-| B003-T4 | Independent challenge of "no stock live video" (§8) | `n3-qa-safety` (Sonnet) | read-only | — | assumptions, gaps, justified experiments | Assigned |
-| B003-T5 | Independent security review of the real transport + Stage 1 executor | `n3-qa-safety` (Sonnet) | read-only; may run n3diag tests | L1 | ranked findings | After L1 |
-| B003-T6 | Independent technical/USB review of the real transport + Stage 1 executor | `n3-usb-duml` (Sonnet) | read-only; may run n3diag tests | L1 | ranked findings | After L1 |
-| B003-L1 | Real libusb0 transport, pre/post state checks, capture wrapper, Stage 1 executor | technical lead (Opus) | `docs/n3/tools/n3diag/**` | — | mock tests; reviews T5/T6 | In progress |
-| B003-L2 | Whitespace issue + identification-only proposal (§10) | technical lead | `docs/n3/**` | — | proposal doc | Pending |
-| B003-L3 | Hardware Stage 1 run (only with owner approval) | technical lead + owner | hardware | L1, T5, T6 | capture-verified result | Pending |
-| B003-L4 | Integration, REMOTE_PLAYBACK.md, B003 report | technical lead | `docs/n3/**` | all | deliverables | Pending |
+| B003-T1 | `remote_playback` deep-dive (§5) | `n3-firmware-research` (Sonnet) | read-only; scratch only | — | sourced answers to all §5 questions | Done; REMOTE_PLAYBACK.md |
+| B003-T2 | Firmware media architecture + alternative receivers (§6, §9) | `n3-video-media` (Sonnet) | read-only; scratch only | — | sourced report; parser vs pipeline | Done; B003 §4, §7 |
+| B003-T3 | Head tracking / IMU (§7) | `n3-usb-duml` (Sonnet) | read-only; may read git-ignored captures | — | evidence-labelled feasibility | Done; B003 §5 |
+| B003-T4 | Independent challenge of "no stock live video" (§8) | `n3-qa-safety` (Sonnet) | read-only | — | assumptions, gaps, justified experiments | Done; VIDEO_PATHS revised |
+| B003-T5 | Independent security review of the real transport + Stage 1 executor | `n3-qa-safety` (Sonnet) | read-only; may run n3diag tests | L1 | ranked findings | Done; GO-with-fixes, applied |
+| B003-T6 | Independent technical/USB review of the real transport + Stage 1 executor | `n3-usb-duml` (Sonnet) | read-only; may run n3diag tests | L1 | ranked findings | Done; GO-with-fixes, applied |
+| B003-L1 | Real libusb0 transport, pre/post state checks, capture wrapper, Stage 1 executor | technical lead (Opus) | `docs/n3/tools/n3diag/**` | — | mock tests; reviews T5/T6 | Done (40 tests) |
+| B003-L2 | Whitespace issue + identification-only proposal (§10) | technical lead | `docs/n3/**` | — | proposal doc | Done; UPSTREAM_PROPOSAL.md |
+| B003-L3 | Hardware Stage 1 run (only with owner approval) | technical lead + owner | hardware | L1, T5, T6 | capture-verified result | Done; attempt 2 PASS |
+| B003-L4 | Integration, REMOTE_PLAYBACK.md, B003 report | technical lead | `docs/n3/**` | all | deliverables | Done |
+| 2026-12-03 20:49 (local) | B003 Stage 1 attempt 2 `B003-S1-002` (owner: "Ja, forsøk 2"), run by the owner in an elevated PowerShell | lead + owner | **PASS**: 1 frame out, reply `zv300 gl Ver.A`, capture-verified, no state change, capture stopped cleanly; owner: menu normal |

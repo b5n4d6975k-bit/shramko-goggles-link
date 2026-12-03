@@ -168,3 +168,13 @@ Prohibited without explicit owner approval for the specific action:
 
 Also: a successful USB transfer is never evidence that a command is safe; one live session at
 a time; record before/after device state for any approved active step.
+
+## 8. B003 Stage 1 — first independent communication (2026-12-03)
+
+Owner-approved, fork-local, one read-only request; full record in
+[reports/B003_REPORT.md](reports/B003_REPORT.md) §2 and [evidence](evidence/b003-stage1-summary.json).
+
+| Attempt | Result | Evidence |
+|---|---|---|
+| 1 (`B003-S1-001`, 19:25) | Aborted in `open()` before any write: on DJI's `libusb0_device` each interface is its own libusb0 node and its iProduct index points at the interface string (`BULK Interface`, string 12), so the device-name check could not pass | Capture: 0 bytes of MI_04 bulk data; device saw only 5 × GET_CONFIGURATION + 2 × GET_DESCRIPTOR (string 0, string 12); no state change. USBPcapCMD re-launched itself elevated after a UAC prompt the owner accepted and had to be stopped by the owner |
+| 2 (`B003-S1-002`, 20:49, owner-started elevated PowerShell) | **PASS**: `550d04332a1f1027400001c24a` (00/01 → 31/0, seq 0x2710, byte-identical to DJI Assistant's) answered after ~11 ms by 31/0 with `zv300 gl Ver.A` (31-byte payload) | Capture: exactly 1 OUT and 1 IN DUML frame on MI_04; host requests to the device: 5 × GET_CONFIGURATION, claim/release (host-side), the two bulk transfers; no risky control requests; before/after state identical; owner: goggles menu normal |

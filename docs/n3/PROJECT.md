@@ -36,7 +36,8 @@ This section is authoritative for the *current* state; HARDWARE.md §§1–6 and
 | Upstream app vs N3 | Refuses N3 from PnP data before any packet (`zv300`/`not_zv902`); no N3 packet path in the code after that refusal | Classification verified on live PnP; "nothing sent" from code reading (launcher not run, no capture of it) |
 | Diagnostic tools | `.venv` (Py 3.14.2, pytest 8.3.5, ruff 0.17.6, pyusb 1.2.1); FFmpeg 9.1 in `work/tools/`; Wireshark/tshark 5.0.0 + USBPcap 1.5.4.0 | Verified (B002) |
 | Upstream gates | G1–G6 + LINKS pass locally via `gates_guarded.py` (G4 702 passed / 1 skipped; 0 guard hits) | Verified (B002 final run) |
-| Inbound video | **None established** on stock firmware | See [VIDEO_PATHS.md](VIDEO_PATHS.md) |
+| Independent PC → N3 communication | **Stage 1 PASS** (B003, 2026-12-03): one read-only DUML `00/01` over DJI's `libusb0_device` from the fork-local tool; reply `zv300 gl Ver.A`; capture shows exactly that one frame; no state change | Verified ([evidence](evidence/b003-stage1-summary.json)) |
+| Inbound video | **Not demonstrated** on stock firmware (not proven impossible) | See [VIDEO_PATHS.md](VIDEO_PATHS.md), [REMOTE_PLAYBACK.md](REMOTE_PLAYBACK.md) |
 
 **Kept out of the upstream PR:** `docs/n3/**` and the fork-local `CLAUDE.md` section
 ([DECISIONS.md](DECISIONS.md) D-016).

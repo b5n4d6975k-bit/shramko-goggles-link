@@ -31,32 +31,68 @@ def find_n3_address(control=CONTROL):
     return int(hits[0])
 
 
+def _ps(script):
+    return subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', script],
+                          capture_output=True, text=True, timeout=60).stdout.strip()
+
+
+def capture_processes():
+    """[(pid, path_or_empty)] of running USBPcapCMD processes. An empty path means this user cannot
+    inspect the process, i.e. it runs elevated and cannot be stopped from here."""
+    out = _ps("Get-Process USBPcapCMD -ErrorAction SilentlyContinue | ForEach-Object { "
+              "'{0}|{1}' -f $_.Id, $_.Path }")
+    rows = []
+    for line in out.splitlines():
+        pid, _, path = line.partition('|')
+        if pid.strip().isdigit():
+            rows.append((int(pid), path.strip()))
+    return rows
+
+
 class Capture:
+    """USBPcapCMD started the same way as in B001-A (PowerShell Start-Process, same integrity level).
+
+    B003 attempt 1: started via Python's Popen, USBPcapCMD re-launched itself elevated; the elevated
+    child could not be stopped and locked the file. Now: refuse if any USBPcapCMD already runs, start
+    with Start-Process -PassThru, refuse to continue if the capture process is not inspectable
+    (elevated), stop with Stop-Process -Force and verify that no USBPcapCMD remains."""
+
     def __init__(self, path, address, control=CONTROL):
-        self.path, self.address, self.control, self.proc = path, address, control, None
+        self.path, self.address, self.control, self.pid = path, address, control, None
 
     def __enter__(self):
+        if capture_processes():
+            raise RuntimeError('a USBPcapCMD process is already running')
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        self.proc = subprocess.Popen([USBPCAPCMD, '-d', self.control, '--devices', str(self.address),
-                                      '--inject-descriptors', '-s', '65535', '-b', '8388608', '-o', self.path],
-                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        # wait until the pcap header and the injected descriptors are on disk (B003-T6 F3)
+        args = ','.join(f"'{a}'" for a in ['-d', self.control, '--devices', str(self.address),
+                                            '--inject-descriptors', '-s', '65535', '-b', '8388608',
+                                            '-o', '"' + self.path + '"'])
+        pid = _ps(f"(Start-Process -FilePath '{USBPCAPCMD}' -ArgumentList @({args}) -WindowStyle Hidden "
+                  "-PassThru).Id")
+        if not pid.isdigit():
+            raise RuntimeError(f'could not start USBPcapCMD: {pid!r}')
+        self.pid = int(pid)
         deadline = time.monotonic() + 10.0
         while time.monotonic() < deadline:
-            if self.proc.poll() is not None:
-                raise RuntimeError(f'USBPcapCMD exited early with {self.proc.returncode}')
-            if os.path.exists(self.path) and os.path.getsize(self.path) > 24 + 200:
+            procs = capture_processes()
+            if any(not path for _, path in procs):
+                self._stop()
+                raise RuntimeError('USBPcapCMD runs elevated; it could not be stopped from here (owner action)')
+            if os.path.exists(self.path) and os.path.getsize(self.path) > 24 + 200 and procs:
                 time.sleep(0.5)
                 return self
             time.sleep(0.2)
-        self.proc.kill()
+        self._stop()
         raise RuntimeError('capture file did not become ready within 10 s')
+
+    def _stop(self):
+        for pid, _path in capture_processes():
+            _ps(f'Stop-Process -Id {pid} -Force -ErrorAction SilentlyContinue')
+        time.sleep(0.8)
+        left = capture_processes()
+        if left:
+            raise RuntimeError(f'USBPcapCMD still running after stop: {[p for p, _ in left]} (owner action)')
 
     def __exit__(self, *exc):
         time.sleep(1.5)
-        if self.proc and self.proc.poll() is None:
-            self.proc.terminate()
-            try:
-                self.proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                self.proc.kill()
+        self._stop()

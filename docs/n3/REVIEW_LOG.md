@@ -2,6 +2,18 @@
 
 Newest first. Read the latest entry before starting a work order.
 
+## R-004 — B003 internal reviews (Sonnet subagents), 2026-12-03
+
+- **Work order:** B003. **Scope:** real transport, Stage 1 executor, hardware-safety boundary (T5);
+  USB/libusb0 behaviour, frame, reply matching, capture verification (T6); independent challenge of
+  the video conclusion (T4).
+- **Findings:** T5 and T6 GO-with-fixes (burn-on-attempt, approval id validation, last-moment
+  re-checks, open in try/finally, deadline after open, MI_04-only verification, control audit, capture
+  readiness, seq 0x2710). T4: conclusion must read "not demonstrated", with stated limits.
+- **Disposition:** all applied before the first hardware run; T4 adopted (D-022). Attempt 1 then
+  exposed a libusb0 naming behaviour that neither review had settled (D-019).
+- **Approval status:** internal; external review of B003 pending.
+
 ## R-003 — External technical review of B002 and B002-A, 2026-12-03
 
 - **Work order:** B002, B002-A. **Commits reviewed:** `199df7d`, `1f977fe`, `d52e459`.

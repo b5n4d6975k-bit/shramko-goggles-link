@@ -1,0 +1,90 @@
+{
+ "run": "20261203T194933Z-stage1",
+ "approval_id": "B003-S1-002",
+ "context": "owner-started elevated PowerShell",
+ "tool": "docs/n3/tools/n3diag/stage1.py (fork-local)",
+ "test": "n3.version",
+ "status": "PASS",
+ "frame_sent_hex": [
+  "550d04332a1f1027400001c24a"
+ ],
+ "frames_sha256": "4cef2b4b417091973f39804977d6bcfb70ac3f038510a260cc2c3e537da81f18",
+ "reply": {
+  "from": "31/0",
+  "to": "10/1",
+  "kind": "00/01",
+  "attr": "0xC0",
+  "payload_len": 31,
+  "text": "zv300 gl Ver.A",
+  "latency_ms_from_capture": 10.8,
+  "seq_echoed": "0x2710"
+ },
+ "unsolicited_frames_seen": 0,
+ "dropped_bytes": 0,
+ "capture": {
+  "pcap_bytes": 2598,
+  "pcap_sha256": "ac2248b1960a1ef99da0b848f83e2790b5fbea867b9dcaa6ea0c001003f39974",
+  "mi04_out_frames": 1,
+  "mi04_in_frames": 1,
+  "host_requests_to_device": "5 x GET_CONFIGURATION (one per DJI libusb0 node), claim/release of interface 4 (host-side), 1 bulk OUT, 1 bulk IN; no string-descriptor reads",
+  "windows_own_traffic": "RNDIS class keep-alive (0x21/0xA1), USBSTOR Test Unit Ready / Request Sense, RNDIS interrupt",
+  "risky_control_requests": []
+ },
+ "state_changes_before_after": {},
+ "before": {
+  "device_name": "goggles_n3",
+  "code": "zv300",
+  "verdict": "not_zv902",
+  "mode": "stock",
+  "descriptor_sha256": "467f73edfc4665762ab3c3633aff7cd25a03483d3ae7d340e4a51098147f9ee0",
+  "speed": "high (480 Mbit/s)",
+  "nodes": [
+   [
+    -1,
+    "usbccgp",
+    0
+   ],
+   [
+    0,
+    "usbrndis6",
+    0
+   ],
+   [
+    2,
+    "USBSTOR",
+    0
+   ],
+   [
+    3,
+    "libusb0_device",
+    0
+   ],
+   [
+    4,
+    "libusb0_device",
+    0
+   ],
+   [
+    5,
+    "libusb0_device",
+    0
+   ],
+   [
+    6,
+    "libusb0_device",
+    0
+   ],
+   [
+    7,
+    "libusb0_device",
+    0
+   ]
+  ]
+ },
+ "previous_attempt": {
+  "approval_id": "B003-S1-001",
+  "status": "ERROR before any write",
+  "cause": "libusb0 per-interface node: iProduct index points at the interface string ('BULK Interface'); name check could not pass",
+  "capture_mi04_bulk_bytes": 0
+ }
+}
