@@ -3,7 +3,8 @@
 Date: 2026-12-03. Branch `feature/dji-n3-support`, base `ae539e7` (= `upstream/main` = release
 1.3.2 + PR #84). Author: Claude Code (Opus 5.5) for the project owner. Status: **delivered,
 awaiting technical review.** No application source was changed; no command was sent to the
-goggles.
+goggles by this work. Extended by work order **B001-A** (official DJI software research);
+see §13 and [DJI_SOFTWARE_RESEARCH.md](../DJI_SOFTWARE_RESEARCH.md).
 
 ## 1. Executive summary
 
@@ -12,7 +13,10 @@ goggles.
   (RNDIS 0–1, mass storage 2, vendor bulk `ff/43/01` 3–7). The vendor interfaces have **no
   driver** on this host (Code 28). The 231-byte descriptor set is **byte-identical**
   (SHA-256 `467f73ed…9ee0`) to upstream's record of an N3 on firmware 01.00.06.00.
-- **The firmware version could not be read passively** (owner menu reading needed).
+- **Firmware:** not readable from descriptors. After the owner installed DJI Assistant 2
+  (B001-A), Assistant stored the goggles' version as **`01.00.0900`** (owner menu
+  confirmation pending). Upstream's detailed analysis was on 0600; 0900 is the build the
+  third-party root tool claims.
 - The upstream app (1.3.2) **refuses N3 by design**: the read-only PnP classifier returns
   `zv300` / `not_zv902` on this live device, so `Goggles.open()` stops before any packet.
 - **Why N3 is unsupported:** the Goggles 3 ADB-enable command is a no-op on N3 (0500,
@@ -87,7 +91,7 @@ Details and the attempt table: [RESEARCH.md](../RESEARCH.md).
 | gh CLI | **missing** | public GitHub API via curl was sufficient |
 | USB utilities | `pnputil` (in-box); USBView/USBTreeView missing; replaced by a fork-local read-only script | discovery |
 | GPU | RTX 4070 Ti (NVENC) | encoder path |
-| DJI Assistant 2 / DJI USB driver | not installed | vendor-interface driver |
+| DJI Assistant 2 / DJI USB driver | not installed at discovery; **installed by the owner at 17:29–17:31** (2.1.42, `libusb0_device` 5.0.0.7 now bound to MI_03–07) | vendor-interface driver; official reference (B001-A) |
 
 Gate G1 run: `python -X utf8 orchestrator/duml.py` → `duml self-check OK; enable packet
 550e04662a1b112740076401349d`. G3/G4/G5 not run (packages missing; D-006). No software was
@@ -116,7 +120,8 @@ RNDIS: link up 426 Mbit/s, APIPA 169.254.x.x (no DHCP from goggles), profile Pub
 app classifier on live PnP: code zv300, verdict not_zv902, mode stock -> refused before any packet
 ```
 
-Not obtained: firmware version (needs DUML identity or the owner's menu reading); any
+Not obtained by this discovery: firmware version (later observed as `01.00.0900` via DJI
+Assistant's stored record, B001-A); any
 debug/serial/ADB/video interface (none exposed in this mode); SuperSpeed behaviour on a direct
 USB 3 port (untested hypothesis). Owner observation still needed: goggles' USB/OTG mode
 setting and on-screen state during discovery.
@@ -176,7 +181,10 @@ no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) �
 | R7 | Legal / support | DJI warranty excludes unauthorized modification; AGPL obligations for receiver code | Owner informed; keep licences and NOTICE |
 | R8 | Environment | Missing `pytest`/`pyusb`/`ruff`/`ffmpeg`/capture tools; vendor interfaces without driver | Approve installs (venv preferred) |
 | R9 | Topology | Goggles behind a USB 2.0 hub port | Prefer a direct root port for later tests |
-| B1 | Blocker (owner) | Firmware version and USB mode not yet known | Owner reads the menu |
+| R10 | Hardware | DJI Assistant (now installed, online) opens the N3 page on firmware **Upgrade**; an upgrade to 1100+ would move to encrypted payloads and invalidate offline analysis | Owner does not upgrade; keep Assistant closed when not needed |
+| R11 | Environment | Assistant installed a driver on MI_03–07 and runs `DJIService.exe`, which can hold the interface | Record driver state per session; close Assistant before any approved test |
+| B1 | Blocker (owner) | Firmware `01.00.0900` (from Assistant) and USB mode not yet confirmed in the menu | Owner reads the menu |
+| B2 | Blocker (approval) | Passive capture of Assistant ↔ N3 needs Wireshark/USBPcap installed | Owner approval (D-011) |
 
 ## 10. Acceptance criteria checklist
 
@@ -189,12 +197,14 @@ no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) �
 | Existing upstream N3 development investigated | Complete | §3; discussion #10 read partially (long page; hidden replies) |
 | Local development environment inspected | Complete | §4 |
 | Physical hardware discovery attempted and documented | Complete | §5 |
-| USB identification and interface information collected | Complete, except firmware version | Firmware needs active request or owner reading |
+| USB identification and interface information collected | Complete | Firmware `01.00.0900` observed via official software (B001-A); owner confirmation pending |
 | Hardware safety restrictions documented | Complete | HARDWARE.md §7, CLAUDE.md |
 | Technical feasibility assessed | Complete | §7 |
 | Proposed architecture documented | Complete | §8 |
 | Recommended B002 outlined | Complete | §11 |
 | Findings, uncertainties and blockers recorded | Complete | §9 |
+| B001-A: DJI software research documented | Complete | [DJI_SOFTWARE_RESEARCH.md](../DJI_SOFTWARE_RESEARCH.md) |
+| B001-A: passive capture of official software | **Incomplete** | Procedure prepared; Wireshark/USBPcap not installed (approval pending, D-011) |
 | Upstream gates for the commit | Partial | G1 run; G6 injection scan and LINKS run on the new files (see PROGRESS/commit); G3–G5 not run (missing packages, D-006) |
 
 ## 11. Recommended B002 scope
@@ -208,15 +218,18 @@ no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) �
    gate suite (G1, G3–G6, LINKS) as a baseline. Optionally install ffmpeg for G2.
 3. With approval: install USBPcap + Wireshark; capture one re-plug passively and record what
    Windows sends during enumeration (baseline for later diffs).
-4. Offline, pinned: review the current E420Z commit against the owner's firmware (access
+4. **[Approval]** Run the passive capture scenarios S0–S4 of
+   [DJI_SOFTWARE_RESEARCH.md §8](../DJI_SOFTWARE_RESEARCH.md#8-reproducible-passive-capture-procedure-prepared-not-executed--tools-missing)
+   and analyse Assistant's N3 channel offline (no replay).
+5. Offline, pinned: review the current E420Z commit against the owner's firmware (0900) (access
    mechanism, every device-side write, rollback, listeners, recovery), extending upstream's
    [N3_ROOT_RISKS.md](../../research/n3/N3_ROOT_RISKS.md); compare with LAP87's per-build file
    tables for the owner's version. No execution of third-party code.
-5. Build the fork-local diagnostic harness skeleton (TESTING.md §2) with fake-USB tests only.
-6. Prepare, but do not execute, a written proposal for one bounded DUML identity read (needs a
+6. Build the fork-local diagnostic harness skeleton (TESTING.md §2) with fake-USB tests only.
+7. Prepare, but do not execute, a written proposal for one bounded DUML identity read (needs a
    WinUSB bind on MI_04 only, plus rollback of that bind) for the owner/reviewer to approve or
    reject.
-7. Deliver a route recommendation (stock vs temporary access vs stop) for the owner's decision.
+8. Deliver a route recommendation (stock vs temporary access vs stop) for the owner's decision.
 
 ## 12. Files created and modified
 
@@ -230,4 +243,34 @@ Created:
 - `docs/n3/tools/win_usb_descriptors.py` — read-only descriptor dump (fork-local tool)
 - `docs/n3/evidence/b001-usb-descriptors-win.json` — redacted output of that tool
 
+Added by B001-A (second commit):
+- `docs/n3/DJI_SOFTWARE_RESEARCH.md`, `docs/n3/work-orders/B001-A.md`
+- updated `docs/n3/HARDWARE.md`, `DECISIONS.md` (D-009–D-011), `PROGRESS.md`, `PROJECT.md`,
+  `RESEARCH.md`, `ARCHITECTURE.md`, this report
+
 Not committed (git-ignored): `work/n3/usb-descriptors-*.json` (raw tool output).
+
+## 13. B001-A addendum — official DJI software research
+
+Full document: [DJI_SOFTWARE_RESEARCH.md](../DJI_SOFTWARE_RESEARCH.md). Key results:
+
+- **Installed software (Verified):** DJI Assistant 2 (Consumer Drones Series) `V2.1.42.0`,
+  installer SHA-256 `95766b98…8c5d33` (= upstream's analysed copy), Authenticode valid (EV).
+  Installed by the owner during B001; it bound `libusb0_device` 5.0.0.7 to N3 MI_03–07 and runs
+  `DJIService.exe` (WebSocket `localhost:19870`) plus an Electron UI.
+- **Identification:** official binaries name the N3 `zv300_gl` with modules `ZV300_E3T`
+  (system) and `ZV300_GFSK` (radio) and a `ZV300ProductConfig`; Goggles 3 is `zv902_gl` /
+  `ZV902_E3T` / `ZV902_GFSK`. Both use the same goggles plugin and the same bulk driver/IDs.
+- **Observed:** Assistant identified the connected N3 within seconds and stored firmware
+  **`01.00.0900`**; it used no RNDIS unicast traffic. Its logs are encrypted and were left
+  unread.
+- **Video:** no inbound video interface is established on stock N3. The goggles plugin
+  registers only maintenance routes; the simulator command launches a local PC program; the
+  firmware simulator stream mode is disabled (Reported); DJI's FAQ says no simulator support;
+  N3 screen is up to 60 Hz; motion control needs the RC Motion 3.
+- **OTG:** PC mode = goggles as USB device `2CA3:0020` (RNDIS/storage/5× bulk, DUML v1);
+  mobile mode = goggles as host then role-swap, `2CA3:1002`, iAP + logiclink with an
+  **outbound** raw H.264 port (Reported).
+- **Not done (blocked):** passive USB capture — needs Wireshark/USBPcap (approval).
+- **New risks:** accidental firmware upgrade via Assistant (R10); host driver/exclusive access
+  changes (R11).

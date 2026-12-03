@@ -63,14 +63,14 @@ payload, not statically analysable) — [N3_VERSION_MATRIX.md](../research/n3/N3
 
 | Aspect | Goggles 3 (`zv902`) | Goggles N3 (`zv300`) | Label |
 |---|---|---|---|
-| Display | Dual 0.49" micro-OLED, 1920×1080 per eye, up to 100 Hz, FOV 44° | Single 1080p ultra-wide LCD, FOV 54° | Reported ([DJI](https://dji.com/hk/goggles-n3), [DroneXL](https://dronexl.co/vs/dji-goggles-3-vs-goggles-n3/)) |
+| Display | Dual 0.49" micro-OLED, 1920×1080 per eye, up to 100 Hz, FOV 44° | Single 3.5" 1920×1080 LCD, **up to 60 Hz** (DJI specs), FOV 54° | Reported ([DJI](https://dji.com/hk/goggles-n3), [DroneXL](https://dronexl.co/vs/dji-goggles-3-vs-goggles-n3/)) |
 | Refresh | 100 Hz option | One review says a 100 Hz feed is shown at 50 Hz on N3 | Reported ([Oscar Liang](https://oscarliang.com/dji-goggles-n3/)), unverified |
 | Compatibility | Avata 2, O4 air units, etc. | Avata 2, Neo; RC Motion 3 / FPV RC 3 | Reported ([Heliguy](https://www.heliguy.com/blogs/knowledge-base/what-are-the-main-differences-of-dji-goggles-n3-compared-with-other-dji-goggles)) |
 | USB composition (stock) | Varies by firmware: bulk MI_03..07 only, or RNDIS+storage+bulk | RNDIS + storage + bulk MI_03..07, no ADB | Verified (N3) / upstream code comment (G3) |
 | ADB enable | DUML `0x64` works | `0x64` no-op (0500, 1100) | Reported |
 | Identity | `E3T ZV902` | `E3T ZV300 AC <build date>` | Reported |
 | SoC / chipset | — | No public spec found | Unknown |
-| Head tracking (goggles IMU used for aircraft gimbal) | Yes | Not established in this research | Unknown — check in B002 |
+| Head tracking | Goggles IMU (used by this product) | DJI: motion control "requires RC Motion 3"; goggles IMU access not established | Reported (DJI FAQ) / Unknown |
 
 Do **not** assume N3 shares Goggles 3's chipset, firmware layout, `libew_gls.so` offsets,
 SELinux/`/dev/mem` approach, decoder limits or encoder constraints.

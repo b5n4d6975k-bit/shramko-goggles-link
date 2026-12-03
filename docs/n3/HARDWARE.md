@@ -14,7 +14,7 @@ Serial numbers, MAC-derived addresses and the BOS container ID are redacted.
 | USB controller | Intel USB 3.20 xHCI (`PCI\VEN_8086&DEV_7A60`), USB 3.0 root hub | Verified |
 | Path to goggles | Root hub → **ASMedia ASM107x hub** (`USB\VID_174C&PID_2074`, "Generic USB hub", USB 1.1/2.0 port protocols) → port 3 → N3 | Verified |
 | GPU | NVIDIA GeForce RTX 4070 Ti, driver 32.0.16.1692 (NVENC-class GPU) | Verified |
-| DJI software | No DJI Assistant 2 / DJI driver pack installed; no DJI INF in the driver store | Verified |
+| DJI software | At discovery time: no DJI Assistant 2 / DJI driver pack, no DJI INF in the driver store. From 17:29–17:31 the owner installed DJI Assistant 2 2.1.42 (see [DJI_SOFTWARE_RESEARCH.md](DJI_SOFTWARE_RESEARCH.md)) | Verified |
 | libusb | `libusb0.dll`, `libusbK.dll` in System32 (from unrelated libwdi installs: two libusbK INFs for non-DJI devices) | Verified |
 
 The goggles' first enumeration on this host: `2026-12-03 17:10:10` (Kernel-PnP events 400/410).
@@ -81,9 +81,16 @@ traffic initiated by this work.
 size 0, **No Media**, RAW. Most likely no microSD card inserted or storage not exported in
 this mode (Hypothesis). Nothing was read from or written to it.
 
-**Firmware version: not available passively.** No standard descriptor carries it. Upstream
-obtains it from the DUML identity reply (an active request) or from the goggles menu.
-**Owner action:** read the firmware version from the goggles' settings (About) and record it.
+**Firmware version: not available from descriptors.** No standard descriptor carries it.
+*Update (B001-A, 17:31):* after the owner installed DJI Assistant 2 (2.1.42), Assistant
+identified the goggles and stored a device record with `VERSION: "01.00.0900"`
+(Observed via official software, read passively from its local storage; see
+[DJI_SOFTWARE_RESEARCH.md §2.3](DJI_SOFTWARE_RESEARCH.md#23-what-assistant-did-on-this-pc-observed-passive)).
+**Owner action:** confirm `01.00.09.00` in the goggles' Settings → About.
+
+**Driver state changed after discovery (B001-A).** The Assistant installer bound DJI's
+`libusb0_device` 5.0.0.7 (`oem90.inf`) to MI_03…MI_07, which are now Status OK instead of
+Code 28. The tables above record the state *before* that installation.
 
 **USB mode.** The goggles enumerated as a USB device (not host). Issue #7 reports N3 must be
 set to USB client / "Wired Connection to Computer" mode for a PC connection, and that with
