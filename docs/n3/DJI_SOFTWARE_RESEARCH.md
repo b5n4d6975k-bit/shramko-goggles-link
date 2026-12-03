@@ -61,8 +61,8 @@ Labels as in [PROJECT.md](PROJECT.md#evidence-labels-used-in-these-documents).
   the vendor interfaces.
 - Within seconds Assistant **identified the N3 over USB** and stored a device record with
   the eight goggles routes, the serial number (not reproduced), `UPGRADING: false` and
-  `VERSION: "01.00.0900"`. So the official software exchanged DUML traffic with the goggles;
-  its content was not captured (no USBPcap).
+  `VERSION: "01.00.0900"`. The traffic itself was captured later, after the owner installed
+  USBPcap: see §11.
 - RNDIS counters: 0 unicast packets sent/received, 47 broadcast sent (Windows DHCP/ND).
   Assistant does **not** use the RNDIS network for identification (Observed for this window).
 - `DJIService.exe` holds HTTPS connections to DJI/CloudFront servers (firmware catalogue,
@@ -161,25 +161,33 @@ found (simulator) is disabled.
 
 | Tool | Purpose | Status |
 |---|---|---|
-| Wireshark + tshark (incl. USBPcap 1.5.x) | Passive USB capture of Assistant ↔ N3; offline decoding | **Not installed — approval required** (USBPcap is a kernel filter driver on USB root hubs; may need a reboot) |
-| DUML parser | Decode captured frames | Use upstream `orchestrator/duml.py` framing/CRC (independent, AGPL) in a fork-local analysis script; optional third-party Wireshark DUML dissector (o-gs/dji-firmware-tools `comm_dissector`) only after review |
+| Wireshark + tshark, USBPcap | Passive USB capture of Assistant ↔ N3; offline decoding | **Installed by the owner** after B001-A (Wireshark/tshark 5.0.0, USBPcapCMD 1.5.4.0, driver running, PC restarted). `tshark -D` does not list USBPcap here; `USBPcapCMD.exe` is used directly. |
+| DUML parser | Decode captured frames | Fork-local [tools/duml_capture_summary.py](tools/duml_capture_summary.py) using upstream `orchestrator/duml.py` CRCs (no third-party dissector used) |
 | Python venv (`pytest`, `pyusb`, `ruff`) | Gates and analysis scripts | Not installed — approval required |
 
-## 8. Reproducible passive capture procedure (prepared; not executed — tools missing)
+## 8. Reproducible passive capture procedure (executed 2026-12-03, results in §11)
 
 Pre-conditions: owner approval to install Wireshark with USBPcap; N3 connected **directly**
 to a root port in PC OTG mode; no Shramko Goggles Link instance running; goggles in their
 normal menu. **We send nothing; captures are never replayed; raw captures stay in the
 git-ignored `work/n3/captures/` because they contain the serial number.**
 
-1. Identify the root hub and device address:
-   `"C:\Program Files\USBPcap\USBPcapCMD.exe"` (interactive list) or `tshark -D` → note
-   `\\.\USBPcapN` whose tree shows `Goggles_N3`; take the device address from the listing.
+1. Identify the root hub and device address without the interactive menu:
+   `USBPcapCMD.exe --extcap-interfaces` (lists `\\.\USBPcapN`), then
+   `USBPcapCMD.exe --extcap-interface \\.\USBPcap1 --extcap-config` and find the composite
+   device whose children are *Remote NDIS…, USB Mass Storage Device, Linux File-Stor Gadget,
+   MI03…MI07* (on this PC: address **13**; the address can change after re-plugging).
 2. Capture only that device, full packets:
    `USBPcapCMD.exe -d \\.\USBPcapN --devices <addr> -s 65535 -b 1048576 -o work\n3\captures\<scenario>.pcap`
    (stop with Ctrl+C), or tshark: `tshark -i \\.\USBPcapN -w work\n3\captures\<scenario>.pcapng -a duration:90`.
    Use `--inject-descriptors` so the file carries the descriptors.
-3. Scenarios (one file each, 60–90 s, timestamps noted):
+   As executed (PowerShell, capture process started hidden and stopped with `Stop-Process`
+   after the scenario; the last record may be truncated, tshark tolerates it):
+   `Start-Process USBPcapCMD.exe -ArgumentList '-d','\\.\USBPcap1','--devices','13','--inject-descriptors','-s','65535','-b','8388608','-o',<file>`.
+   Packets injected by `--inject-descriptors` (GET_DESCRIPTOR/SET_CONFIGURATION at t≈0) are
+   synthetic, not bus traffic.
+3. Scenarios (one file each, 60–90 s, timestamps noted; S0, S2 and a repeat/shutdown run S3
+   were executed, S1 and the goggles power-off step of S4 were not needed/not done):
    - **S0** Assistant fully closed (end `DJIBrowser.exe` and `DJIService.exe` via its UI), goggles idle → baseline.
    - **S1** Unplug/replug with Assistant closed → Windows enumeration only.
    - **S2** Start Assistant, wait for the N3 to appear, **click nothing**.
@@ -232,3 +240,58 @@ git-ignored `work/n3/captures/` because they contain the serial number.**
    listeners), extending [N3_ROOT_RISKS.md](../research/n3/N3_ROOT_RISKS.md) — read only, no execution.
 5. Decision gate (owner + reviewer): stock route (P1/P2 research) vs temporary-access route
    (P5) vs stop.
+
+## 11. Passive capture results (2026-12-03, 17:45–17:53)
+
+Captures: USBPcapCMD on `\\.\USBPcap1`, **device 13 only** (the N3; keyboard, mouse, headset,
+webcam and other devices on the same root hub excluded). Raw files in git-ignored
+`work/n3/captures/`; redacted summary:
+[evidence/b001a-assistant-discovery-summary.json](evidence/b001a-assistant-discovery-summary.json).
+Decoder: [tools/duml_capture_summary.py](tools/duml_capture_summary.py) (offline; all frames
+CRC-valid). DJI Assistant was launched by the agent with the owner's authorization and closed
+via its window close; nothing was clicked inside it; no firmware action.
+
+| Run | What | Result |
+|---|---|---|
+| S0 | 30 s, Assistant closed | 0 DUML frames. Only Windows USBSTOR polling (Test Unit Ready → Check Condition / Request Sense, ~1/s, "No Media") and RNDIS encapsulated-command + interrupt keep-alives. No traffic on MI_03…MI_07. |
+| S2 | Launch Assistant, 120 s idle, close | **361 DUML frames**, all on **MI_04** (OUT `0x04`, IN `0x85`). RNDIS data: 0 unicast either way (9 Windows broadcasts). |
+| S3 | Repeat: launch, 60 s, close, 45 s | 209 frames, **identical sequence**; traffic stops at the window close with no goodbye/reset message; afterwards only USBSTOR/RNDIS keep-alives. |
+
+**Verified device identity.** Product string `Goggles_N3`, same 231-byte descriptor set, and the
+device's own replies: `00/01` → `zv300 gl Ver.A` (from 31/0) / `zv300 gl Ver.02` (from 28/5);
+`00/4f` → the `</dji>` firmware manifest `device id="zv300"`, **`firmware formal="01.00.0900"`**,
+modules `ZV300_E3T` 10.00.59.41 (build 2026-03-25, address `0x1c01` = type 28 index 1) and
+`ZV300_GFSK` 48.00.07.47 (build 2026-01-13, address `0x0e03`). Upstream's own
+`duml.parse_version()` parses this reply as `('zv300', '01.00.0900')` (offline).
+
+**Discovery sequence (PC address 10/1, then 10/0), as observed:**
+
+| # | Request (PC → goggles) | Reply | Meaning (label) |
+|---|---|---|---|
+| 1 | `00/01` to 31/0, empty | 31 B, `zv300 gl Ver.A` | version/identity query (Observed) |
+| 2 | `00/51` to 28/2, payload `04` | 21 B, contains the serial | device info (Observed; serial withheld) |
+| 3 | `00/32` to 28/4, attr `0x42`, payload `00`, then `31 31 00 00 00` | 2 B, then 60 B with the serial | (Observed; content withheld) |
+| 4 | `00/4f` to 28/5, payload `01 00 <i> 00 00 e8 03 00 00`, i = 0…13 | 14 × ≤265 B | chunked `</dji>` firmware/upgrade manifest (Observed) |
+| 5 | `00/4a` to 28/1, 7 B = year(LE16) month day hour min sec of the PC clock | 1 B `00` | **sets the goggles' date/time** (Hypothesis from payload; a state change made by DJI's software) |
+| 6 | `00/01`, `00/ff` to **25/2** (from 10/0) | `bsp001…`; `NAVI dji aircraft 20220411` | a second DUML node inside the goggles (type 25, index 2) (Observed) |
+| 7 | `03/e0`, `03/e5`, `03/e9` (`ffff`), `03/e1` ×15, `03/e2` ×2 to 25/2 | 2–61 B | parameter-table enumeration; names seen include `i2c2_recovery_count` and **`headtrack_config_param.force_send_open`** (Observed) |
+| 8 | continuous: goggles 28/5 → PC `00/82` (64 B, starts `ZV300`) ~1 Hz; PC acks `00/82` attr `0x80` payload `00` | — | status push / keep-alive while Assistant runs (Observed) |
+
+Not observed: `00/ff` identity to 28/1 (the upstream app's only allowed request to unknown
+devices), `07/64` ADB enable, `0b/1a` simulator, `0b/53` video, any vendor control request,
+any RNDIS IP traffic, any bulk traffic on MI_03/MI_05–07.
+
+**Comparison with Shramko Goggles Link.** The four-step handshake in
+`orchestrator/duml.py:123-142` (`enable_plan()`: `00/01`→`0x1F`, `00/51 04`→`0x5C`,
+`00/32 00` and `00/32 "11\0\0\0"`→`0x9C` attr `0x42`, `00/4f 01 00 i 00 00 e8 03 00 00`→`0xBC`)
+is **byte-for-byte the same** as DJI Assistant's discovery requests to the N3 (Assistant
+reads 14 manifest chunks, the app up to 24). The N3 answers all of them with its manifest. This
+is evidence of what DJI's own software sends during discovery; it does **not** authorize this
+project to send them, and it says nothing about `07/64` or video.
+
+**Implications.**
+- Identity and firmware can be read by the same mechanism the official software uses on every
+  connect — a candidate for a future, separately approved read-only identification step.
+- The parameter-table node 25/2 lists a head-tracking configuration parameter: a lead for the
+  head-tracking question (Unknown → needs offline analysis, no writes).
+- No inbound video channel appeared in normal Assistant operation.

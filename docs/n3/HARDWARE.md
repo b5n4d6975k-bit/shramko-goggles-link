@@ -86,7 +86,11 @@ this mode (Hypothesis). Nothing was read from or written to it.
 identified the goggles and stored a device record with `VERSION: "01.00.0900"`
 (Observed via official software, read passively from its local storage; see
 [DJI_SOFTWARE_RESEARCH.md §2.3](DJI_SOFTWARE_RESEARCH.md#23-what-assistant-did-on-this-pc-observed-passive)).
-**Owner action:** confirm `01.00.09.00` in the goggles' Settings → About.
+**Verified later in B001-A:** the device's own `</dji>` manifest, captured passively while DJI
+Assistant ran, states `firmware formal="01.00.0900"`, `ZV300_E3T` 10.00.59.41 and
+`ZV300_GFSK` 48.00.07.47 ([DJI_SOFTWARE_RESEARCH.md §11](DJI_SOFTWARE_RESEARCH.md#11-passive-capture-results-2026-12-03-17451753)).
+Re-check after the PC restart (17:4x): same `Goggles_N3` device on the same hub port, RNDIS
+still only `169.254.x.x/16` (no DHCP), IPv6 neighbour still unreachable.
 
 **Driver state changed after discovery (B001-A).** The Assistant installer bound DJI's
 `libusb0_device` 5.0.0.7 (`oem90.inf`) to MI_03…MI_07, which are now Status OK instead of

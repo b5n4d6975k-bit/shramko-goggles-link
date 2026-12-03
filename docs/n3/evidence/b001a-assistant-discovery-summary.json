@@ -1,0 +1,688 @@
+{
+ "tool": "docs/n3/tools/duml_capture_summary.py",
+ "capture_tool": "USBPcapCMD 1.5.4.0 on control device USBPcap1 with --devices 13 (the N3 only) and --inject-descriptors; tshark 5.0.0 offline",
+ "note": "Redacted summary of passive captures of DJI Assistant 2 2.1.42 discovering the N3. Raw captures stay in git-ignored work/n3/captures/. Only fixed request payloads are listed; replies are summarised by length; serial-like tokens removed.",
+ "captures": [
+  {
+   "file": "s0-idle-assistant-closed-20261203T174553.pcap",
+   "pcap_bytes": 18469,
+   "pcap_sha256": "0d72f27e8a57b390d37a6b0584128a13479b727498465984655525f12f738304",
+   "duml_frames": 0,
+   "note": "Assistant closed, 30 s: only USBSTOR Test Unit Ready/Request Sense polling (No Media) and RNDIS encapsulated-command/interrupt keep-alives; no bulk traffic on MI_03..MI_07."
+  },
+  {
+   "file": "s2-assistant-start-discover-close-20261203T174643.pcap",
+   "pcap_bytes": 347192,
+   "pcap_sha256": "a747165851c369b4ee707acf54715b981b8170c3f82ada88ec5c31baf6987489",
+   "duml_frames": 361,
+   "crc_ok": 361,
+   "span_s": 136.89,
+   "manifest": {
+    "device_id": "zv300",
+    "firmware_formal": "01.00.0900",
+    "modules": {
+     "ZV300_E3T (id 2805, com_prama1 0x1c01)": "10.00.59.41, build 20260325",
+     "ZV300_GFSK (id 1403, com_prama1 0x0e03)": "48.00.07.47, build 20260113"
+    }
+   },
+   "request_payloads_hex": {
+    "00/01 -> 31/0": [
+     ""
+    ],
+    "00/51 -> 28/2": [
+     "04"
+    ],
+    "00/32 -> 28/4": [
+     "00",
+     "3131000000"
+    ],
+    "00/4f -> 28/5": [
+     "0100000000e8030000",
+     "0100010000e8030000",
+     "0100020000e8030000"
+    ],
+    "00/01 -> 25/2": [
+     ""
+    ],
+    "00/ff -> 25/2": [
+     ""
+    ],
+    "03/e0 -> 25/2": [
+     "0000",
+     "0100"
+    ],
+    "03/e5 -> 25/2": [
+     "0000"
+    ],
+    "03/e9 -> 25/2": [
+     "ffff"
+    ],
+    "00/82 -> 28/5": [
+     "00"
+    ],
+    "00/01 -> 28/5": [
+     ""
+    ]
+   },
+   "message_kinds": [
+    {
+     "dir": "IN",
+     "src": "28/5",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/82",
+     "attr": "0x40",
+     "count": 138,
+     "payload_len": 64,
+     "first_s": 11.525
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "31/0",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 0,
+     "first_s": 11.5257
+    },
+    {
+     "dir": "IN",
+     "src": "31/0",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0xC0",
+     "count": 1,
+     "payload_len": 31,
+     "first_s": 11.5266
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/2",
+     "cmd_set/cmd_id": "00/51",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 1,
+     "first_s": 11.6503
+    },
+    {
+     "dir": "IN",
+     "src": "28/2",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/51",
+     "attr": "0xC0",
+     "count": 1,
+     "payload_len": 21,
+     "first_s": 11.7701
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/4",
+     "cmd_set/cmd_id": "00/32",
+     "attr": "0x42",
+     "count": 2,
+     "payload_len": "1-5",
+     "first_s": 11.7703
+    },
+    {
+     "dir": "IN",
+     "src": "28/4",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/32",
+     "attr": "0xC2",
+     "count": 2,
+     "payload_len": "2-60",
+     "first_s": 11.777
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/5",
+     "cmd_set/cmd_id": "00/4f",
+     "attr": "0x40",
+     "count": 14,
+     "payload_len": 9,
+     "first_s": 11.8318
+    },
+    {
+     "dir": "IN",
+     "src": "28/5",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/4f",
+     "attr": "0xC0",
+     "count": 14,
+     "payload_len": "41-265",
+     "first_s": 11.8422
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/1",
+     "cmd_set/cmd_id": "00/4a",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 7,
+     "first_s": 11.8968
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 0,
+     "first_s": 11.8969
+    },
+    {
+     "dir": "IN",
+     "src": "28/1",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/4a",
+     "attr": "0xC0",
+     "count": 1,
+     "payload_len": 1,
+     "first_s": 11.8982
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0x80",
+     "count": 1,
+     "payload_len": 31,
+     "first_s": 11.9063
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "00/ff",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 0,
+     "first_s": 11.9064
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "00/ff",
+     "attr": "0x80",
+     "count": 1,
+     "payload_len": 50,
+     "first_s": 11.9262
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e0",
+     "attr": "0x40",
+     "count": 2,
+     "payload_len": 2,
+     "first_s": 11.9267
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e5",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 2,
+     "first_s": 11.9267
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e9",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 2,
+     "first_s": 11.9269
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e0",
+     "attr": "0x80",
+     "count": 2,
+     "payload_len": "2-12",
+     "first_s": 11.9463
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e5",
+     "attr": "0x80",
+     "count": 1,
+     "payload_len": 2,
+     "first_s": 11.9464
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e9",
+     "attr": "0x80",
+     "count": 1,
+     "payload_len": 10,
+     "first_s": 11.9465
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e1",
+     "attr": "0x40",
+     "count": 15,
+     "payload_len": 4,
+     "first_s": 11.9664
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e1",
+     "attr": "0x80",
+     "count": 15,
+     "payload_len": "2-61",
+     "first_s": 11.9862
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e2",
+     "attr": "0x40",
+     "count": 2,
+     "payload_len": 6,
+     "first_s": 11.9864
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e2",
+     "attr": "0x80",
+     "count": 2,
+     "payload_len": "7-10",
+     "first_s": 11.9873
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/5",
+     "cmd_set/cmd_id": "00/82",
+     "attr": "0x80",
+     "count": 137,
+     "payload_len": 1,
+     "first_s": 12.4171
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/5",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 0,
+     "first_s": 12.4174
+    },
+    {
+     "dir": "IN",
+     "src": "28/5",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0xC0",
+     "count": 1,
+     "payload_len": 31,
+     "first_s": 12.4224
+    }
+   ]
+  },
+  {
+   "file": "s3-assistant-repeat-and-shutdown-20261203T175048.pcap",
+   "pcap_bytes": 206638,
+   "pcap_sha256": "8e6dfa43234d30823466a1a57a0a9285a39da06e015d0ff4fb60689309a81c78",
+   "duml_frames": 209,
+   "crc_ok": 209,
+   "span_s": 61.113,
+   "manifest": {
+    "device_id": "zv300",
+    "firmware_formal": "01.00.0900",
+    "modules": {
+     "ZV300_E3T (id 2805, com_prama1 0x1c01)": "10.00.59.41, build 20260325",
+     "ZV300_GFSK (id 1403, com_prama1 0x0e03)": "48.00.07.47, build 20260113"
+    }
+   },
+   "request_payloads_hex": {
+    "00/01 -> 31/0": [
+     ""
+    ],
+    "00/51 -> 28/2": [
+     "04"
+    ],
+    "00/32 -> 28/4": [
+     "00",
+     "3131000000"
+    ],
+    "00/4f -> 28/5": [
+     "0100000000e8030000",
+     "0100010000e8030000",
+     "0100020000e8030000"
+    ],
+    "00/01 -> 25/2": [
+     ""
+    ],
+    "00/ff -> 25/2": [
+     ""
+    ],
+    "03/e0 -> 25/2": [
+     "0000",
+     "0100"
+    ],
+    "03/e5 -> 25/2": [
+     "0000"
+    ],
+    "03/e9 -> 25/2": [
+     "ffff"
+    ],
+    "00/82 -> 28/5": [
+     "00"
+    ],
+    "00/01 -> 28/5": [
+     ""
+    ]
+   },
+   "message_kinds": [
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "31/0",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 0,
+     "first_s": 8.1527
+    },
+    {
+     "dir": "IN",
+     "src": "31/0",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0xC0",
+     "count": 1,
+     "payload_len": 31,
+     "first_s": 8.1535
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/2",
+     "cmd_set/cmd_id": "00/51",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 1,
+     "first_s": 8.1734
+    },
+    {
+     "dir": "IN",
+     "src": "28/2",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/51",
+     "attr": "0xC0",
+     "count": 1,
+     "payload_len": 21,
+     "first_s": 8.2743
+    },
+    {
+     "dir": "IN",
+     "src": "28/5",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/82",
+     "attr": "0x40",
+     "count": 62,
+     "payload_len": 64,
+     "first_s": 8.2744
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/4",
+     "cmd_set/cmd_id": "00/32",
+     "attr": "0x42",
+     "count": 2,
+     "payload_len": "1-5",
+     "first_s": 8.2746
+    },
+    {
+     "dir": "IN",
+     "src": "28/4",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/32",
+     "attr": "0xC2",
+     "count": 2,
+     "payload_len": "2-60",
+     "first_s": 8.2752
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/5",
+     "cmd_set/cmd_id": "00/4f",
+     "attr": "0x40",
+     "count": 14,
+     "payload_len": 9,
+     "first_s": 8.3374
+    },
+    {
+     "dir": "IN",
+     "src": "28/5",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/4f",
+     "attr": "0xC0",
+     "count": 14,
+     "payload_len": "41-265",
+     "first_s": 8.3382
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/1",
+     "cmd_set/cmd_id": "00/4a",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 7,
+     "first_s": 8.3768
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 0,
+     "first_s": 8.3769
+    },
+    {
+     "dir": "IN",
+     "src": "28/1",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/4a",
+     "attr": "0xC0",
+     "count": 1,
+     "payload_len": 1,
+     "first_s": 8.3795
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0x80",
+     "count": 1,
+     "payload_len": 31,
+     "first_s": 8.3957
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "00/ff",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 0,
+     "first_s": 8.396
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "00/ff",
+     "attr": "0x80",
+     "count": 1,
+     "payload_len": 50,
+     "first_s": 8.4157
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e0",
+     "attr": "0x40",
+     "count": 2,
+     "payload_len": 2,
+     "first_s": 8.4159
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e5",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 2,
+     "first_s": 8.4159
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e9",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 2,
+     "first_s": 8.4161
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e0",
+     "attr": "0x80",
+     "count": 2,
+     "payload_len": "2-12",
+     "first_s": 8.4356
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e5",
+     "attr": "0x80",
+     "count": 1,
+     "payload_len": 2,
+     "first_s": 8.4358
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e9",
+     "attr": "0x80",
+     "count": 1,
+     "payload_len": 10,
+     "first_s": 8.4359
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e1",
+     "attr": "0x40",
+     "count": 15,
+     "payload_len": 4,
+     "first_s": 8.4559
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e1",
+     "attr": "0x80",
+     "count": 15,
+     "payload_len": "2-61",
+     "first_s": 8.4758
+    },
+    {
+     "dir": "OUT",
+     "src": "10/0",
+     "dst": "25/2",
+     "cmd_set/cmd_id": "03/e2",
+     "attr": "0x40",
+     "count": 2,
+     "payload_len": 6,
+     "first_s": 8.4761
+    },
+    {
+     "dir": "IN",
+     "src": "25/2",
+     "dst": "10/0",
+     "cmd_set/cmd_id": "03/e2",
+     "attr": "0x80",
+     "count": 2,
+     "payload_len": "7-10",
+     "first_s": 8.4957
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/5",
+     "cmd_set/cmd_id": "00/82",
+     "attr": "0x80",
+     "count": 61,
+     "payload_len": 1,
+     "first_s": 9.2663
+    },
+    {
+     "dir": "OUT",
+     "src": "10/1",
+     "dst": "28/5",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0x40",
+     "count": 1,
+     "payload_len": 0,
+     "first_s": 9.2664
+    },
+    {
+     "dir": "IN",
+     "src": "28/5",
+     "dst": "10/1",
+     "cmd_set/cmd_id": "00/01",
+     "attr": "0xC0",
+     "count": 1,
+     "payload_len": 31,
+     "first_s": 9.2701
+    }
+   ]
+  }
+ ]
+}

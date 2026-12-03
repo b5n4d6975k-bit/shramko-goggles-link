@@ -45,6 +45,17 @@ permitted commands yourself instead of describing them.
 - A successful USB transfer is not evidence that a command is safe.
 - Never publish serial numbers, MAC-derived addresses, container IDs or personal paths.
 
+**Human interaction during hardware and GUI tests (mandatory).**
+- Whenever physical or GUI interaction is needed, tell the project owner explicitly what to
+  do: which button to press, which menu to open, which device setting to change.
+- Say exactly when the action must happen relative to the running capture or test (before
+  starting, after the capture has started, after a given number of seconds, after stopping).
+- If a test needs owner interaction, stop and ask for confirmation before continuing.
+- Never wait silently for a dialog, a physical action or a confirmation.
+- Do not assume the owner knows what an open application or dialog expects; describe it.
+- Talk to the project owner in **Norwegian**. Technical documentation and source code stay
+  in English.
+
 **Evidence.** Never claim a feature works without test evidence. Label statements as
 *verified fact*, *observed hardware behavior*, *hypothesis*, *unverified assumption* or
 *proposal*. Keep raw outputs under the git-ignored `work/n3/`; commit only redacted copies.

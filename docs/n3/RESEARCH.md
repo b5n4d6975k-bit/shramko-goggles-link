@@ -81,7 +81,8 @@ SELinux/`/dev/mem` approach, decoder limits or encoder constraints.
 |---|---|---|
 | `device_profiles.py` registry, `winpnp.py` PnP classification, `--goggles` selection | **Yes, already works** (Verified on live PnP) | §5 of [HARDWARE.md](HARDWARE.md) |
 | `goggles_usb.py` transports (WinUSB/libusb0/libusb1) on MI_04 | Likely (same interface/endpoints; Timon-sys used WinUSB on 0500) | Reported + descriptor match |
-| `duml.py` framing/CRC | Likely (identity replies on N3 had valid CRCs) | Reported |
+| `duml.py` framing/CRC, `parse_version()` | **Yes** — 570 captured N3 frames decode with valid CRCs; `parse_version()` returns `('zv300','01.00.0900')` from the captured manifest | Verified offline (B001-A captures) |
+| `duml.enable_plan()` handshake (`00/01`, `00/51`, `00/32`, `00/4f`) | Same bytes as DJI Assistant's N3 discovery; N3 answers all | Observed (official software traffic); sending it ourselves still needs approval |
 | `duml.enable_plan()` / ADB enable, `deploy_goggles3.py` | **No** — `0x64` no-op; G3-specific SELinux `/dev/mem` patch must never be ported | Reported + upstream rule |
 | `eyepiece-pc/` sender (capture → NVENC → Annex-B, EP protocol, opentrack) | Likely, *if* an N3 receiver speaking the EP protocol (or a thin adapter) exists | Hypothesis |
 | Encoder constraints (1080p exact, 1 ref, no B, AUD) | Unknown for N3's decoder; must be re-measured | Hypothesis |

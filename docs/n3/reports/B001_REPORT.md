@@ -13,9 +13,9 @@ see §13 and [DJI_SOFTWARE_RESEARCH.md](../DJI_SOFTWARE_RESEARCH.md).
   (RNDIS 0–1, mass storage 2, vendor bulk `ff/43/01` 3–7). The vendor interfaces have **no
   driver** on this host (Code 28). The 231-byte descriptor set is **byte-identical**
   (SHA-256 `467f73ed…9ee0`) to upstream's record of an N3 on firmware 01.00.06.00.
-- **Firmware:** not readable from descriptors. After the owner installed DJI Assistant 2
-  (B001-A), Assistant stored the goggles' version as **`01.00.0900`** (owner menu
-  confirmation pending). Upstream's detailed analysis was on 0600; 0900 is the build the
+- **Firmware: `01.00.0900`** — not readable from descriptors; first seen in DJI Assistant's
+  stored record, then **verified from the goggles' own firmware manifest** in a passive USB
+  capture (B001-A, §13): `ZV300_E3T` 10.00.59.41, `ZV300_GFSK` 48.00.07.47. Upstream's detailed analysis was on 0600; 0900 is the build the
   third-party root tool claims.
 - The upstream app (1.3.2) **refuses N3 by design**: the read-only PnP classifier returns
   `zv300` / `not_zv902` on this live device, so `Goggles.open()` stops before any packet.
@@ -120,8 +120,8 @@ RNDIS: link up 426 Mbit/s, APIPA 169.254.x.x (no DHCP from goggles), profile Pub
 app classifier on live PnP: code zv300, verdict not_zv902, mode stock -> refused before any packet
 ```
 
-Not obtained by this discovery: firmware version (later observed as `01.00.0900` via DJI
-Assistant's stored record, B001-A); any
+Not obtained by this descriptor-level discovery: firmware version (later verified as
+`01.00.0900` from the device's manifest in a passive capture, B001-A §13); any
 debug/serial/ADB/video interface (none exposed in this mode); SuperSpeed behaviour on a direct
 USB 3 port (untested hypothesis). Owner observation still needed: goggles' USB/OTG mode
 setting and on-screen state during discovery.
@@ -183,8 +183,9 @@ no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) �
 | R9 | Topology | Goggles behind a USB 2.0 hub port | Prefer a direct root port for later tests |
 | R10 | Hardware | DJI Assistant (now installed, online) opens the N3 page on firmware **Upgrade**; an upgrade to 1100+ would move to encrypted payloads and invalidate offline analysis | Owner does not upgrade; keep Assistant closed when not needed |
 | R11 | Environment | Assistant installed a driver on MI_03–07 and runs `DJIService.exe`, which can hold the interface | Record driver state per session; close Assistant before any approved test |
-| B1 | Blocker (owner) | Firmware `01.00.0900` (from Assistant) and USB mode not yet confirmed in the menu | Owner reads the menu |
-| B2 | Blocker (approval) | Passive capture of Assistant ↔ N3 needs Wireshark/USBPcap installed | Owner approval (D-011) |
+| R12 | Hardware | DJI Assistant sets the goggles' clock (`00/4a`) on every connect and keeps a 1 Hz status exchange; running it is not side-effect free | Launch only for captures; never click firmware/log/data functions |
+| B1 | Resolved | Firmware verified `01.00.0900` from the device manifest; OTG menu setting still unrecorded (non-blocking) | — |
+| B2 | Resolved | Wireshark/USBPcap installed by the owner; captures done | — |
 
 ## 10. Acceptance criteria checklist
 
@@ -197,14 +198,14 @@ no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) �
 | Existing upstream N3 development investigated | Complete | §3; discussion #10 read partially (long page; hidden replies) |
 | Local development environment inspected | Complete | §4 |
 | Physical hardware discovery attempted and documented | Complete | §5 |
-| USB identification and interface information collected | Complete | Firmware `01.00.0900` observed via official software (B001-A); owner confirmation pending |
+| USB identification and interface information collected | Complete | Firmware `01.00.0900` verified from the device manifest (passive capture, B001-A) |
 | Hardware safety restrictions documented | Complete | HARDWARE.md §7, CLAUDE.md |
 | Technical feasibility assessed | Complete | §7 |
 | Proposed architecture documented | Complete | §8 |
 | Recommended B002 outlined | Complete | §11 |
 | Findings, uncertainties and blockers recorded | Complete | §9 |
 | B001-A: DJI software research documented | Complete | [DJI_SOFTWARE_RESEARCH.md](../DJI_SOFTWARE_RESEARCH.md) |
-| B001-A: passive capture of official software | **Incomplete** | Procedure prepared; Wireshark/USBPcap not installed (approval pending, D-011) |
+| B001-A: passive capture of official software | Complete | S0 baseline, S2 discovery, S3 repeat + shutdown; N3-only capture (device 13) |
 | Upstream gates for the commit | Partial | G1 run; G6 injection scan and LINKS run on the new files (see PROGRESS/commit); G3–G5 not run (missing packages, D-006) |
 
 ## 11. Recommended B002 scope
@@ -218,9 +219,9 @@ no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) �
    gate suite (G1, G3–G6, LINKS) as a baseline. Optionally install ffmpeg for G2.
 3. With approval: install USBPcap + Wireshark; capture one re-plug passively and record what
    Windows sends during enumeration (baseline for later diffs).
-4. **[Approval]** Run the passive capture scenarios S0–S4 of
-   [DJI_SOFTWARE_RESEARCH.md §8](../DJI_SOFTWARE_RESEARCH.md#8-reproducible-passive-capture-procedure-prepared-not-executed--tools-missing)
-   and analyse Assistant's N3 channel offline (no replay).
+4. Done in B001-A (passive captures). Follow-up for B002: offline analysis of the parameter
+   tables seen on node 25/2 (incl. `headtrack_config_param`) and of the 1 Hz `00/82` status
+   push, from the existing captures only.
 5. Offline, pinned: review the current E420Z commit against the owner's firmware (0900) (access
    mechanism, every device-side write, rollback, listeners, recovery), extending upstream's
    [N3_ROOT_RISKS.md](../../research/n3/N3_ROOT_RISKS.md); compare with LAP87's per-build file
@@ -243,7 +244,10 @@ Created:
 - `docs/n3/tools/win_usb_descriptors.py` — read-only descriptor dump (fork-local tool)
 - `docs/n3/evidence/b001-usb-descriptors-win.json` — redacted output of that tool
 
-Added by B001-A (second commit):
+Added by B001-A (second and third commits):
+- `docs/n3/tools/duml_capture_summary.py` — offline DUML decoder for USBPcap captures
+- `docs/n3/evidence/b001a-assistant-discovery-summary.json` — redacted capture summary
+- `CLAUDE.md` — owner-interaction rules (Norwegian with the owner)
 - `docs/n3/DJI_SOFTWARE_RESEARCH.md`, `docs/n3/work-orders/B001-A.md`
 - updated `docs/n3/HARDWARE.md`, `DECISIONS.md` (D-009–D-011), `PROGRESS.md`, `PROJECT.md`,
   `RESEARCH.md`, `ARCHITECTURE.md`, this report
@@ -271,6 +275,16 @@ Full document: [DJI_SOFTWARE_RESEARCH.md](../DJI_SOFTWARE_RESEARCH.md). Key resu
 - **OTG:** PC mode = goggles as USB device `2CA3:0020` (RNDIS/storage/5× bulk, DUML v1);
   mobile mode = goggles as host then role-swap, `2CA3:1002`, iAP + logiclink with an
   **outbound** raw H.264 port (Reported).
-- **Not done (blocked):** passive USB capture — needs Wireshark/USBPcap (approval).
+- **Passive capture (done after the owner installed Wireshark/USBPcap):** N3-only capture
+  (USBPcap device 13). With Assistant closed there is no DUML traffic. On launch Assistant
+  talks to the N3 only over **MI_04** (`0x04`/`0x85`): `00/01` version (`zv300 gl Ver.A`),
+  `00/51`, `00/32`, `00/4f` ×14 (the `</dji>` manifest: `zv300`, **`01.00.0900`**), `00/4a`
+  (sets the goggles' clock), then identity and parameter tables on a second node 25/2
+  (`NAVI dji aircraft 20220411`; table names include `headtrack_config_param.force_send_open`),
+  then a 1 Hz `00/82` status push. Identical on repeat; no shutdown message; no RNDIS IP
+  traffic; no video, simulator or ADB commands.
+- **Key comparison:** upstream's Goggles 3 handshake (`duml.enable_plan()`, minus the `07/64`
+  enable) is byte-identical to Assistant's N3 discovery requests, and `duml.parse_version()`
+  parses the N3 manifest correctly. Evidence only; no authorization to send.
 - **New risks:** accidental firmware upgrade via Assistant (R10); host driver/exclusive access
-  changes (R11).
+  changes (R11); Assistant changes goggles state (clock) on connect (R12).
