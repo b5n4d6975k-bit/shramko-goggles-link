@@ -47,6 +47,14 @@ permitted commands yourself instead of describing them.
 - **Do not contact DJI Support or DJI directly about this project** (owner decision, D-032).
   Collaboration with the upstream maintainer and independent researchers is permitted, with owner
   approval before anything is published.
+- **Firmware preservation (D-041, permanent):** the owner's N3 stays on firmware **01.00.0900**.
+  - No upgrade, downgrade, refresh, recovery or automatic update, and no flashing.
+  - Do not open firmware-update functions in DJI Assistant or DJI Fly.
+  - Any exception needs separate, explicit owner approval.
+- **Privileged-receiver research (D-042):** offline research, documentation, architecture assessment
+  and safety review only. Never exploit execution or reproduction, obtaining privilege on our goggles,
+  installing or running receiver software, modifying firmware or device files, or disabling security
+  mechanisms.
 - **Collaboration policy (B007, permanent):**
   - Upstream contributions are voluntary and non-binding; the owner alone decides scope and duration.
   - Make no commitments for the owner on future development, maintenance, support, testing,

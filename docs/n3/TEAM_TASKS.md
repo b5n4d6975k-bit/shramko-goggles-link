@@ -115,3 +115,17 @@ captures, and the web research is short and has to be checked here by the lead a
 
 Remote-session note (B007): not used. Everything needed this PC's hardware, capture or guard, or was
 small local documentation.
+
+## B008 (2026-12-04) — offline only (D-042); no hardware
+
+| ID | Task | Assignee (kind, model) | Files owned | Depends on | Acceptance | Status |
+|---|---|---|---|---|---|---|
+| B008-M | E420Z receiver media architecture (pinned `1bc71d6`) | `n3-video-media` (Sonnet) | read-only, web | — | data path, required/optional/privileged/persistent components, separation, temporary feasibility, sender reuse | Done |
+| B008-S | Device safety and reversibility | `n3-qa-safety` (Sonnet) | read-only | — | filled inventory, risk matrix | **Stopped by the lead:** its brief was cut off; the lead wrote DEVICE_SAFETY_ASSESSMENT.md from the existing B006-E evidence (effects only, no access details) |
+| B008-I | Upstream integration architecture | `n3-windows-integration` (Sonnet) | read-only (`git show upstream/main`) | — | PC-side modules, device contract, safety properties, tests | Done |
+| B008-H | Hardware follow-up; FCC documents for manual retrieval | `n3-firmware-research` (Sonnet) | read-only, web | — | new evidence only; owner checklist | Done |
+| B008-R | Independent challenge review | `n3-qa-safety` (Sonnet) | read-only | M, I, H, lead docs | challenges resolved | Done: accept after fixes; all adopted |
+| B008-L | Governance (R-013, D-041, D-042), corrections, monitoring, deliverables | lead | `CLAUDE.md` fork section, `docs/n3/**`, agents | all | deliverables | Done |
+
+Remote-session note (B008): not used. Each task needed the local repo documents together with web
+research, and the results had to be integrated here by the lead in one pass.

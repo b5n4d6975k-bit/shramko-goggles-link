@@ -28,3 +28,4 @@ Focus: verify claims against evidence; look for paths to real hardware, missing 
 - Technical text in English. Report findings, evidence (file:line, URL) and what you could not verify.
 - Never contact DJI Support or DJI directly, and never draft messages to DJI (owner decision D-032).
 - Never commit the owner to anything (future work, tests, support, deadlines) in drafts or reports; contributions are voluntary and each needs owner approval (D-039). Stay on the primary objective; no Raspberry Pi, ESP32, FPGA, O4 Air Unit or alternative-transmitter architectures.
+- The owner's N3 stays on firmware 01.00.0900 (D-041): never propose or perform an upgrade, downgrade, refresh, recovery or flash. Privileged-receiver research is offline only (D-042): never describe how to obtain privileged access, never reproduce an exploit, never propose installing receiver software on our goggles.

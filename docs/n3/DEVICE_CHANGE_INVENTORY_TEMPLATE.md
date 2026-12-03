@@ -117,6 +117,22 @@ Is there a known unrecoverable state (e.g. a write to a verified partition with 
 | Host-side driver change left installed | | | |
 | Other | | | |
 
+## 9a. Receiver-specific items (added in B008)
+
+| Item | Answer | Evidence |
+|---|---|---|
+| Where the receiver code lives during a session (process it runs in; file on flash vs tmpfs/memory) | | |
+| Control channel (files on the device vs in-band over the stream) | | |
+| Stock processes stopped or replaced during a session (UI, liveview pipeline), and how they are restored on every exit path, including a crash | | |
+| Listener bind address (all interfaces vs USB-link address only), client limit, authentication | | |
+| Air-unit / radio state required during a session (e.g. O4 air unit must be off) and behaviour if it is on | | |
+| Normal FPV flight after the session and after a power cycle (tested? how?) | | |
+| Device-side idle timeout when the PC disappears | | |
+| Fail-closed firmware gate (exact build) before anything is started | | |
+| What a factory reset is known to clear and not clear (do not assume it clears `/vendor` or other non-user partitions) | | |
+
+A filled example for one public tool is in [DEVICE_SAFETY_ASSESSMENT.md](DEVICE_SAFETY_ASSESSMENT.md) §1.
+
 ## 10. Summary for the reviewer
 
 - **Category:**

@@ -10,14 +10,15 @@
 | B005 | 2026-12-03 | Delivered, awaiting technical review | 0900 archive **not obtainable** (no source; toolchain reviewed, unused); media architecture consolidated; video feasibility: no credible legitimate real-time path on stock 0900; upstream branches `n3/upstream-name-normalization` (`3c4cbd1`) and `n3/upstream-manifest-parsing` (`55a403c`) on origin, no PR; contact drafts updated (maintainer + DJI support); decision gate: change direction, suspend video behind triggers T1–T4 (proposed); no hardware | [B005_REPORT.md](reports/B005_REPORT.md), [MEDIA_ARCHITECTURE_0900.md](MEDIA_ARCHITECTURE_0900.md), [VIDEO_FEASIBILITY.md](VIDEO_FEASIBILITY.md) |
 | B006 | 2026-12-03 | Delivered, awaiting technical review | No legitimate 0900 acquisition route (Assistant only flashes; mirror locatable but not used; Zethrus holds the files); E420Z reports PC video into N3 on 0900 via root (category c, not adopted); upstream branches ready on 1.4.0 with DCO and QA fixes, full gates green in isolated clones; reply to Andrii published in #7 via `gh` (owner-approved); no DJI contact (D-032); decision gate **B** | [B006_REPORT.md](reports/B006_REPORT.md), [FIRMWARE_ACQUISITION.md](FIRMWARE_ACQUISITION.md), [UPSTREAM_READINESS.md](UPSTREAM_READINESS.md) |
 | B007 | 2026-12-04 | Delivered, awaiting technical review | Collaboration policy (D-039); upstream 1.4.0 write-nothing check on our N3: refused, capture shows nothing sent to MI_03..07, result published in #7 (https://github.com/AndriiShramko/shramko-goggles-link/issues/7#issuecomment-7395157838); stock 0900 has no PC/network/USB video input (raw config via @alkeridrorto-ops, D-040 proposed); hwguard hardened and reviewed; PR branches compatible with current upstream (submission waits for Andrii, DCO and per-PR approval); inventory template; hardware architecture research; B008 needs a policy decision | [B007_REPORT.md](reports/B007_REPORT.md), [DEVICE_CHANGE_INVENTORY_TEMPLATE.md](DEVICE_CHANGE_INVENTORY_TEMPLATE.md) |
+| B008 | 2026-12-04 | Delivered, awaiting technical review | Offline only (D-042). Firmware preservation on 0900 (D-041). RECEIVER_ARCHITECTURE (E420Z path: OMX vc8000d → extra_blending inside the UI process; receiver and access are one risk; target without persistence); DEVICE_SAFETY_ASSESSMENT (persistent changes, unauthenticated listeners, restoration of our unit unverifiable); **NO-GO** for physical privileged-receiver tests (D-043 proposed); hardware follow-up (same platform generation as Goggles 3, Hypothesis); questions for E420Z drafted, not sent | [B008_REPORT.md](reports/B008_REPORT.md), [RECEIVER_ARCHITECTURE.md](RECEIVER_ARCHITECTURE.md), [DEVICE_SAFETY_ASSESSMENT.md](DEVICE_SAFETY_ASSESSMENT.md) |
 
 ## Open owner actions
 
-1. **Policy decision for B008** (B007 report §9): stay strictly non-invasive (default), or allow a bounded,
-   review-only evaluation of a reversible privileged-access receiver path under upstream's
-   device-safety review. Only you can change the hardware-safety policy, in writing.
-2. When Andrii answers in #7: decide on each of the two PRs and confirm the DCO certification for each.
-3. Any further GitHub post needs your approval of the exact text (D-037). Contributions are voluntary
-   and non-binding (D-039).
-4. No DJI contact (D-032). **Do not run a firmware update** (newer firmware: payload encryption from
-   1100, E420Z's path reported broken on 1300).
+1. Decide on B009 (B008 report §10).
+2. When Andrii answers in #7: decide on each PR and confirm the DCO certification.
+3. Optional: approve the exact text of questions to E420Z (RECEIVER_ARCHITECTURE §8) before anything
+   is sent.
+4. Optional, your own choice: read the chip markings in the FCC documents (HARDWARE_ARCHITECTURE
+   B008.3).
+5. Standing rules: firmware stays on 0900 (D-041); no DJI contact (D-032); everything published needs
+   approval of the exact text (D-037).

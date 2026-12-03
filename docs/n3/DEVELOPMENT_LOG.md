@@ -55,3 +55,8 @@ Chronological record of what was actually done, by whom, with results. Newest la
 | 00:20 | B007 | lead | #7: @alkeridrorto-ops posted the raw 0900 `dji_media_service.json` (all external inputs disabled). Owner approved the 1.4.0 result text; **published** via `gh`: https://github.com/AndriiShramko/shramko-goggles-link/issues/7#issuecomment-7395157838 (verified identical) | D-037 |
 | ~00:15 | B007 | 3 Sonnet agents (H, H2, HR) | N3 hardware architecture: base pass, Goggles 3 comparison and compatibility barrier, independent review | HARDWARE_ARCHITECTURE.md; barrier = disabled functionality + access (Hypothesis, medium) |
 | ~00:30 | B007 | lead | Full gates with the hardened guard: both branches on `38d8ede` and the dev branch green (LINKS re-run after HARDWARE_ARCHITECTURE.md existed) | report §10 |
+| ~00:45 | B008 | lead | R-013 recorded; B007 comment count and "only known, reported" wording corrected; firmware preservation (D-041) and research authorization (D-042) in CLAUDE.md, TEAM.md, HARDWARE.md, PROJECT.md and all agents | — |
+| ~00:50 | B008 | 4 Sonnet agents (M, S, I, H) | M media architecture; S safety; I integration; H hardware follow-up | S stopped: its brief was cut off; the lead wrote the safety assessment from existing evidence |
+| ~00:55 | B008 | lead | Monitoring: #7/#10 no new posts; E420Z unchanged since `1bc71d6` (issue #3: fails on 1300); upstream `38d8ede`, both PR branches merge cleanly | — |
+| ~01:10 | B008 | lead | RECEIVER_ARCHITECTURE and DEVICE_SAFETY_ASSESSMENT written from M and I plus existing evidence; HARDWARE_ARCHITECTURE B008 follow-up; template §9a | — |
+| ~01:20 | B008 | `n3-qa-safety` (R) + lead | Challenge review: accept after fixes; all fixes applied; report, D-043 (proposed), R-014 | — |

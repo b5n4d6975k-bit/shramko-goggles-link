@@ -2,6 +2,48 @@
 
 Newest first. Read the latest entry before starting a work order.
 
+## R-014 — B008 internal reviews (Sonnet subagents), 2026-12-04
+
+- **Scope:** independent challenge (agent R) of RECEIVER_ARCHITECTURE.md and
+  DEVICE_SAFETY_ASSESSMENT.md.
+- **Findings:**
+  - "Verified" labels rested on WebFetch summaries.
+  - The O4 requirement was overstated.
+  - Receiver separability is irrelevant without a supported entry point.
+  - Reversibility may be unknowable, and for our unit it cannot be shown.
+  - The token is anti-confusion only; a lying device can forge capabilities.
+  - The 80–90 % reuse figure was unsupported.
+  - Missing risks: an accidental update on a modified unit, and unauditable root code with a listener.
+  - An in-rules alternative was under-explored: upstream hardening useful regardless.
+- **Disposition:** all adopted. Six anticipated disagreements were accepted rather than contested.
+- **Process note:** agent S's brief was cut off at launch, so the lead stopped it unused and wrote the
+  safety assessment from existing evidence.
+- **Approval status:** internal; external review of B008 pending.
+
+## R-013 — External technical review of B007, 2026-12-04
+
+- **Work order:** B007. **Commit reviewed:** `1f7e450`.
+- **Reviewer:** project architect / independent technical reviewer (ChatGPT), via the owner.
+- **Accepted:**
+  - the verified upstream 1.4.0 N3 refusal test;
+  - the guard improvements;
+  - the collaboration policy;
+  - the comparative hardware research;
+  - the regression results;
+  - the inventory template.
+- **Corrections requested:**
+  - (1) The number of published comments in B007_REPORT: fixed. One in B007, one in B006.
+  - (2) Privileged access is the only **known, reported working** route, not necessarily the only
+    possible one. Fixed in B007_REPORT, D-040 and HARDWARE_ARCHITECTURE §16, and kept throughout.
+- **Approval status:** **Accepted.** B008 authorized:
+  - permanent firmware preservation on 0900 (D-041);
+  - controlled offline-only research of a reversible privileged-access receiver (D-042);
+  - E420Z architecture assessment;
+  - device safety and reversibility;
+  - hardware follow-up;
+  - upstream monitoring;
+  - an independent review.
+
 ## R-012 — B007 internal reviews (Sonnet subagents), 2026-12-04
 
 - **Scope:**

@@ -3,7 +3,7 @@
 Date: 2026-12-03/04. Branch `feature/dji-n3-support`, baseline `8b0a76f` (B006). Technical lead: Claude
 Code (Opus); agents: Sonnet. Status: **delivered, awaiting external technical review.**
 - One owner-approved, write-nothing hardware session (§4).
-- Two owner-approved comments published in issue #7 (§2).
+- One owner-approved comment published in issue #7 during B007 (§2); the first (B006 reply) was published in B006. *(Corrected after the external review, B008.)*
 - No PR opened; nothing merged.
 - DJI not contacted.
 
@@ -21,7 +21,7 @@ Code (Opus); agents: Sonnet. Status: **delivered, awaiting external technical re
   `virtual_liveview`, `uvc_only`, `hdmi_dp_in`, `wifi_*`, `dmp`, `vst`.
   - With the `remote_playback` analysis, no stock (no-root) PC video input exists on 0900 (Reported,
     independent; D-040 proposed).
-- **The only known software route to live N3 video** is privileged access (E420Z's root receiver,
+- **The only known, reported working software route to live N3 video** (not necessarily the only possible one; corrected after the external review) is privileged access (E420Z's root receiver,
   category c). It is excluded by our rules. The key decision for B008 is therefore a **policy** decision
   for the owner and the architect (§9).
 - **PR branches:** compatible with current `upstream/main` (`38d8ede`) and green under the hardened
@@ -220,8 +220,11 @@ internal photos returned HTTP 403 on every route).
 3. **Upstream will accept device-changing N3 code** only after a full device-safety review and checks
    on real goggles across firmware versions (Andrii, #7).
 
-**Consequence for the primary objective:** a software-based live-video solution for the N3 needs
-privileged access. That is excluded by this project's rules (CLAUDE.md hardware safety; D-034).
+**Consequence for the primary objective:**
+- The only known, reported working route to software-based live video on the N3 uses privileged
+  access. It is not established that this is the only possible route.
+- That route is excluded by this project's rules (CLAUDE.md hardware safety; D-034).
+- *Wording corrected after the external review (B008).*
 
 **Recommendation for B008:**
 - **Decision first (owner and architect):** does the project stay strictly non-invasive, or may it take

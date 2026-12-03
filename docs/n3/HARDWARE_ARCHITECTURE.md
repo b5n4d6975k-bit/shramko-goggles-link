@@ -365,7 +365,7 @@ absence.
 | 4 | Missing media services | simulator library is a stub | `dji_media_server`, the OMX player and the decoder are present | **Not the barrier** (M–H) |
 | 5 | Disabled firmware functionality | Raw 0900 `dji_media_service.json`: `simulator`, `virtual_liveview`, `uvc_only`, `hdmi_dp_in`, `dp_sink`, `wifi_*`, `vst`, `dmp` all disabled (#7); simulator library is a stub; Goggles 2/Integra (same `E3T` prefix; silicon not established) ship *Virtual Flight* (Reported) | G3 also ships these off and needs a custom receiver; a 12-byte stub supports "not implemented" rather than "disabled" | **Primary barrier** (M): the N3 firmware ships the PC-facing modes disabled or stubbed (Verified from config and library size). That Goggles 2/Integra share silicon with the N3 is a Hypothesis |
 | 6 | Different media pipeline configuration | N3 inbound sources are radio, SD and UI-initiated network URIs only | `player_cfg.json` shows a decode-to-DSI path; a receiver can use it (E420Z) | **Contributes** (M) |
-| 7 | Software access restrictions | Stock N3: no ADB, no media listener, DUML control/status only. E420Z needs privileged access through a vulnerability. Upstream's G3 path relies on ADB + SELinux change + receiver upload | — | **Decisive** for any self-built receiver (H). It is access and policy, not silicon |
+| 7 | Software access restrictions | Stock N3: no ADB, no media listener, DUML control/status only. E420Z needs privileged access through a vulnerability. Upstream's G3 path relies on ADB + SELinux change + receiver upload | — | **Decisive** for any self-built receiver under current knowledge (H). It is access and policy, not silicon. Privileged access is the only *known, reported* route, not a proven necessity |
 | 8 | Display architecture differences | G3: `dji_display` HAL + Iris6; N3: `lcdc0_dsi` + `extra_blending`, bridge unknown; upstream's `dispout` is G3 plane code | Video-plane resolution 1080p on both; N3 has a proven blend-to-DSI path | **Engineering cost, not a blocker** (M): an N3 receiver needs a different display backend (OMX `extra_blending` as E420Z, or an N3 HAL port) |
 
 **Overall (Hypothesis, medium):**
@@ -441,3 +441,102 @@ Each would need explicit owner approval, and they are currently outside the proj
 7. N3 panel technology ("LCD"): unsourced.
 8. `secondary_liveview_pipe.json`, `products.json` and the N3 `2ca3:1020` field remain unread. Goggles 3
    also shows vendor bulk `2CA3:1020` (a possible shared mechanism; Hypothesis, low).
+
+---
+
+# B008 follow-up (agent B008-H; public sources only; no image viewed; edited by the lead)
+
+**New sources:**
+- E420Z's repository at `1bc71d6` (only its hardware/platform descriptions: `docs/SPARROW2.md`,
+  `SPARROW2-EVIDENCE.md`, `ARCHITECTURE.md`, `UI-INTERNALS.md`, `DEBUG-TOOLKIT.md`; no access/exploit
+  documents);
+- plisek98's REPORT.md;
+- upstream `docs/research/n3/N3_VERSION_MATRIX.md` (LAP87).
+
+**Labels:** E420Z facts are *Reported* (quoted device output or configuration; the producing command is
+not shown), and their interpretations are *Hypothesis*.
+
+## B008.1 New evidence
+
+| # | Fact | Label | Conf. | Source |
+|---|---|---|---|---|
+| 1 | Platform strings on an N3: `dji,e3t`, "DJI e3t zv300 V3 platform", `ro.board.platform=e3t` | Reported | M | SPARROW2.md §10B |
+| 2 | Kernel `5.4.123-rt59`. The same base as the Goggles 3 `5.4.123-rt` (S10a); "same kernel family" is a Hypothesis | Reported | M | SPARROW2.md §10B; S10a |
+| 3 | `splashboot=zv900` and `machine_id 2304 (0x900)` quoted on the zv300 unit. Meaning Unknown (a goggles-class id, or a mislabel) | Reported | L | SPARROW2.md §5, §10B |
+| 4 | Codec names `codec_h264e_e3t`, `codec_h265e_e3t`, `vc_encoder_pm_jpeg`, `vc_decoder` | Reported | M | SPARROW2(-EVIDENCE).md |
+| 5 | Display: MIPI-DSI 1920×1080@60. Planes: 4 video NV12, 5/6 ARGB8888 (gfx0/gfx1), 7 writeback. Nodes `/dev/dji_display`, `/dev/dji_video_in`, `/dev/dji_vtx`, `/dev/dji_disp_consumer` | Reported | M | SPARROW2.md |
+| 6 | `dji_glasses` owns the DUSS display (`duss_hal_display_push_frame`) | Reported | M | E420Z ARCHITECTURE.md, UI-INTERNALS.md |
+| 7 | AP DRAM range `0x00000000-0x3b9fffff` (~954 MiB). Total RAM and the part number: Unknown (1 GB class = Assumption) | Reported | M (range) | SPARROW2.md |
+| 8 | SDIO/MMC controllers `f9304000.dwsd0`, `f9300000.dwmmc0` (Synopsys DesignWare naming; not vendor-discriminating) | Reported | L | SPARROW2.md |
+| 9 | The radio is a separate USB device `2ca3:1020` (product "C5"). Firmware dirs `/vendor/modem_firmware/sparrow2/` | Reported | H | SPARROW2.md |
+| 10 | Radio dies "P1"/"S1" (strings); the mapping to markings is the author's inference | Reported / Hypothesis | L | SPARROW2.md |
+| 11 | Wireless-mic MCU Nordic nRF52810 over SPI (`dji,wl-nrf52810-master`); not in the video path | Reported | M | SPARROW2.md |
+| 12 | `sys.usb.config = rndis,mass_storage,bulk,acm` quoted for the N3. **It conflicts with our Verified descriptors (no ACM interface on our 0900 unit)**. The quoted value may be a configuration string that the gadget does not fully expose | Reported vs Verified (own) | — | SPARROW2.md; L1 |
+| 13 | PCB markings read by the author: two `IE1000` packages next to ANT0–ANT3, plus `ACG2430`, `ACG2430B`, `NBSK39`, `P44M76`, `AC00004`. The photo source is not stated | Reported | L | SPARROW2.md §10B |
+| 14 | `IE1000` (E420Z) versus the fpvwiki caption "IE2000" is unreconciled. That "IE" is a DJI RF-die prefix is a Hypothesis | Hypothesis | L | S1; SPARROW2.md |
+| 15 | Stock UI `dji_glasses` loads `libew_gls.so` (Embedded Wizard). SELinux enforcing | Reported | M | UI-INTERNALS.md, DEBUG-TOOLKIT.md |
+| 16 | plisek98 (N3 FW 01.00.0600): `OMX.dji.video_decoder.avc.vc8000d` with renderer sinks `extra_blending` or `liveview`. Independent corroboration of the decoder/sink names | Reported | M | plisek98 REPORT.md |
+| 17 | LAP87 matrix: file and ELF counts and hashes for 0112–1300. 1100/1300 are `UFIE`-wrapped. No SoC, display or decoder facts | Verified (as a document statement) | H | upstream `N3_VERSION_MATRIX.md` |
+
+**Lead correction:** B008-H doubted the "fw 10.00.59.41" quoted by E420Z. It is consistent: on our own
+unit, the 0900 manifest lists `ZV300_E3T` **10.00.59.41** as the E3T module version (B004 evidence).
+
+## B008.2 N3 vs Goggles 3: updated compatibility statement
+
+- **Shared (Reported, M):**
+  - the `E3T` identity prefix and the `e3t` board platform;
+  - a `5.4.123-rt` kernel base;
+  - `/dev/dji_display` and the plane model (video NV12 plane 4, ARGB 5/6);
+  - the DUSS display HAL family;
+  - USB `2CA3:0020` and the gadget family;
+  - the separate `2ca3:1020` radio device.
+- **Effect on §14 and §16 cause 8:**
+  - The N3 also exposes `/dev/dji_display` and the Goggles 3 plane model, so the expected cost of an N3
+    display backend is **lower** than §16 assumed.
+  - It is **not** shown that the Goggles 3 `dispout`/HAL code works on the N3.
+- **Still Unknown:**
+  - `libduml_hal`, `libduml_vcodec`, `/dev/vdec0` and `/dev/ion0` on the N3;
+  - the N3 display processor;
+  - CPU, total RAM and flash;
+  - **the SoC vendor:** S10 reports Unisoc for Goggles 3, and nothing transfers that to the N3.
+- **Revised statement (Hypothesis, medium):** N3 and Goggles 3 appear to be the same software-platform
+  generation. That raises the odds of a compatible display/HAL interface. It does not establish binary
+  compatibility of a receiver.
+
+## B008.3 Owner retrieval checklist (optional, owner's choice; manual, in a normal browser)
+
+Our tools get HTTP 403 on every FCC exhibit page. These are public documents; no account is needed,
+and anything that asks for sign-in can be skipped.
+
+**N3, FCC ID SS3-TKGSM24** (granted 2024-10-24), in priority order:
+1. Internal photos: https://fccid.io/SS3-TKGSM24/Internal-Photos/Internal-Photos-Internal-Photo-7755380
+2. Antenna location photo: https://fccid.io/SS3-TKGSM24/Test-Setup-Photos/Antenna-Spec-Photo-for-Antenna-Location-7755378
+3. Setup photo: https://fccid.io/SS3-TKGSM24/Test-Setup-Photos/Setup-Photo-7755381
+4. External photos: https://fccid.io/SS3-TKGSM24/External-Photos/External-Photos-External-Photo-7755379
+5. SAR appendix photos: https://fccid.io/SS3-TKGSM24/Test-Setup-Photos/Test-Report-4791399837-1-SAR-1-App-A-Photo-7755382
+
+The block diagram, circuit diagram, operational descriptions and BOM are confidential; do not look for
+them. The FCC's own route is the search form at https://apps.fcc.gov/oetcf/eas/reports/GenericSearch.cfm
+(grantee `SS3`, product `TKGSM24`), then the exhibit list (unverified route).
+
+**Goggles 3, FCC ID SS3-TKGS323:**
+1. Internal photos: https://fccid.io/SS3-TKGS323/Internal-Photos/Internal-Photos-7183285
+2. External photos: https://fccid.io/SS3-TKGS323/External-Photos/External-Photos-7183281
+3. Product label: https://fccid.io/SS3-TKGS323/Label/Product-Label-and-Location-7183252
+
+**fpvwiki images** (base `https://fpvwiki.co.uk/wp-content/uploads/2025/01/`):
+- `DJI-Goggles-N3-PCB-Chipsets-scaled.jpg` (best first look);
+- `…-PCB-Top-scaled.jpg` and `…-PCB-Bottom-scaled.jpg`;
+- `…-Nand-scaled.jpg`;
+- `…-Internal-RF1-scaled.jpg` (the "IE2000" caption; compare with E420Z's `IE1000`);
+- the two `2021_0520_*` images: compare them with the N3 PCB photos before trusting their captions.
+
+**What to write down per chip:**
+- every marking line exactly as printed;
+- any logo;
+- the package type;
+- the position (near antennas, display connector or USB-C);
+- whether it is under a shield can;
+- memory chips next to the main SoC (lines like `K4…`, `MT…`, `H9…`, `KLM…`).
+
+Do not copy serial numbers, MACs or barcodes. This checklist is a proposal, not a scheduled task.

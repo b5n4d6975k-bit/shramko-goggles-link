@@ -31,6 +31,11 @@ text. Only the technical lead publishes; subagents never post.
 - The primary objective guides priorities. No Raspberry Pi, ESP32, FPGA, O4 Air Unit or
   alternative-transmitter architectures.
 
+**Firmware preservation (D-041, permanent):** our N3 stays on 01.00.0900 (no upgrade, downgrade,
+refresh, recovery, automatic update or flashing; exceptions only with separate owner approval).
+**Privileged-receiver research (D-042):** offline only; no exploit execution or reproduction, no
+privileged access to our goggles, no receiver installation, no device-file or firmware changes.
+
 ## 2. Reusable agent roles
 
 Definitions live in [`.claude/agents/`](../../.claude/agents/) (fork-local):

@@ -147,6 +147,10 @@ Raw unredacted output stays in the git-ignored `work/n3/`.
 
 ## 7. Hardware safety restrictions (mandatory; from B001, in force until revised by the owner)
 
+
+**Firmware preservation (D-041, permanent, 2026-12-04):** the N3 stays on 01.00.0900. No upgrade,
+downgrade, refresh, recovery, automatic update or flash without separate, explicit owner approval.
+
 Permitted: passive USB discovery; standard descriptor inspection; reading Windows device
 information; reading existing logs; source analysis; public research; passive USB capture
 with already-installed tools (none installed today).
