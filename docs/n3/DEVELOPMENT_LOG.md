@@ -37,3 +37,14 @@ Chronological record of what was actually done, by whom, with results. Newest la
 | ~22:30 | B005 | lead | Verified both branches (real-reply parse; worktree tests with fixed guard); contact drafts; full gates | see B005 report §9 |
 | note | B005 | U1 agent | One unguarded pytest attempt was blocked by the permission classifier and rerun under the guard | recorded; no hardware contact |
 | ~22:40 | B005 | lead | Final guarded gates: G1–G6 + LINKS PASS (G4 702/1); n3diag 1 clock-dependent test failure fixed (relative expiry), 58 passed | B005 report §9 |
+| ~22:35 | B006 | lead | Work order recorded; found the 0900 mirror URL in upstream history (`013810b`), which corrects B005; Zethrus identified as the pack source | FIRMWARE_ACQUISITION |
+| ~22:40 | B006 | 4 Sonnet agents (F, R, A, Q) in parallel | Assistant acquisition; sources; legitimate deployment; branch review | none / not public / C / ready after fixes |
+| ~22:45 | B006 | owner | Approved posting the maintainer message (rev. 2) in #10 themselves; DJI enquiry "wait"; then permanent decision: no DJI contact (D-032) | DJI draft removed; rules added to CLAUDE.md, TEAM, agents |
+| ~22:50 | B006 | lead | Discussion #10 read via public API/HTML: our message not posted; E420Z reports PC video into N3 on 0900; maintainer asks licence/change/undo | contact draft rev. 3 (needs new approval) |
+| ~22:55 | B006 | `n3-qa-safety` (Sonnet) | E420Z repo review (read-only) | category (c) |
+| ~23:00 | B006 | lead | Branches rebased onto upstream 1.4.0 with sign-off; QA fixes and 13 tests; isolated clones; scan_injection artefact proven; full guarded gates | UPSTREAM_READINESS §4 |
+| ~23:15 | B006 | lead | Issue #7 read: Andrii invites this fork (D-036); alkeridrorto-ops' 0900 analysis (`remote_playback`: no external input); LAP87 exists (#70). Reply revision 4 for #7 | UPSTREAM_CONTACT_DRAFT |
+| ~23:20 | B006 | owner + lead | `gh` 2.106.0 installed via winget (owner instruction; official package, verified hash); not yet authenticated. Permanent `gh` workflow (D-037) | CLAUDE.md, TEAM.md |
+| ~23:25 | B006 | lead | v2 gates: 15 G4 failures in upstream's new `test_libusb0_device.py`, caused by our guard's class stubs (reproduced on pure upstream); guard narrowed (D-038), negative check OK; rebased onto `2c59118`; full gates rerun | UPSTREAM_READINESS §1 |
+| ~23:35 | B006 | owner + lead | Owner authenticated `gh` (scopes gist, read:org, repo, workflow); owner approved the revision-4 text; v2 branches green; owner approved force-with-lease for our two fork branches (`3c4cbd1`→`d6ef33b`, `55a403c`→`83d3245`) after the auto-mode classifier blocked the first attempt | branches on origin |
+| 23:37 | B006 | lead | **Published** the approved reply in issue #7 via `gh`: https://github.com/AndriiShramko/shramko-goggles-link/issues/7#issuecomment-7394473376 (body verified identical to the approved text) | D-036, D-037 |

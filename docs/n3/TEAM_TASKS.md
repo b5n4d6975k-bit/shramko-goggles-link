@@ -79,3 +79,20 @@ model. From B002-A on, specialised agents use `model: sonnet` unless the lead re
 Remote-session note: the upstream branches are small and need this PC's hardware guard and test
 environment, and the firmware work needs local material, so local subagents (with worktree isolation
 for code) are used instead of cloud sessions.
+
+## B006 (2026-12-03) — no hardware
+
+| ID | Task | Assignee (kind, model) | Files owned | Depends on | Acceptance | Status |
+|---|---|---|---|---|---|---|
+| B006-F | DJI Assistant firmware acquisition, local read-only | `n3-firmware-research` (Sonnet) | read-only | — | legitimate method or "none", with evidence | Done: none |
+| B006-R | Independent 0900 sources (new angles) | `n3-firmware-research` (Sonnet) | read-only, web | — | targets found or not, provenance | Done: not public; Zethrus holds them |
+| B006-A | Legitimate receiver deployment review | `n3-video-media` (Sonnet) | read-only, web | — | mechanism table, A/B/C | Done: C |
+| B006-Q | Independent code review of both upstream branches | `n3-qa-safety` (Sonnet) | read-only (git refs) | — | ranked findings, verdicts | Done: ready after fixes |
+| B006-E | E420Z repository review (after the #10 post) | `n3-qa-safety` (Sonnet) | read-only, web | — | licence, access, changes, video path, reuse map | Done: category (c) |
+| B006-G | Independent review of the hwguard narrowing (D-038) | `n3-qa-safety` (Sonnet) | read-only | L1 | safe/unsafe with paths | Done: safe; optional hardening proposed |
+| B006-L1 | Branch fixes, rebase onto 1.4.0, DCO, isolated full gates | lead | clones in `work/n3/qa/`; branches `n3/upstream-*` | Q | gates green, real-data check | Done (see report §5) |
+| B006-L2 | #10 and #7 checks; reply revision 4 for issue #7; `gh` set-up; publish after approval | lead + owner | `docs/n3/UPSTREAM_CONTACT_DRAFT.md` | E | owner approval; published URL | Done: published in #7 (22:37 UTC) |
+| B006-L3 | FIRMWARE_ACQUISITION, UPSTREAM_READINESS, report, decision gate | lead | `docs/n3/**` | all | deliverables | Done |
+
+Remote-session note (B006): not used. F needs this PC's DJI install, L1 needs the local guard and the
+captures, and the web research is short and has to be checked here by the lead anyway.

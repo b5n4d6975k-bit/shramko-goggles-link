@@ -4,8 +4,13 @@ Defence in depth for B002 (docs/n3/). Upstream tests already use fakes, but this
 Goggles N3 on USB and DJI's libusb0 driver bound to it. install() replaces, in this Python process:
 
   * winpnp.usb_nodes            -> the real read-only enumeration with DJI (VID 0x2CA3) nodes removed;
-  * goggles_usb._libusb0_backend, Libusb0Link, WinUsbLink, _find_dji_dll, usb.core.find
-                                -> stubs raising HardwareAccessBlocked (no real USB link can be built);
+  * goggles_usb._libusb0_backend, _find_dji_dll, usb.core.find
+                                -> stubs raising HardwareAccessBlocked (no real USB link can be built:
+                                   every real libusb0/libusb1 device and every WinUSB path comes from
+                                   these or from winpnp.interface_path below). The Libusb0Link and
+                                   WinUsbLink classes are left real since B006: upstream 1.4.0 tests run
+                                   them on fake devices, and they cannot reach hardware without the
+                                   stubbed entry points;
   * winpnp.bind_winusb, run_elevated, _post_wm_close, _terminate, interface_path
                                 -> stubs (no driver change, elevation, window close or process kill);
   * socket.create_connection / socket.socket.connect to 192.168.60.0/24 and 169.254.0.0/16
@@ -121,7 +126,7 @@ def install():
     winpnp.usb_nodes = nodes_without_dji
     BLOCKED.append('winpnp.usb_nodes (DJI nodes hidden)')
 
-    for mod, names in ((goggles_usb, ('_libusb0_backend', 'Libusb0Link', 'WinUsbLink', '_find_dji_dll')),
+    for mod, names in ((goggles_usb, ('_libusb0_backend', '_find_dji_dll')),
                        (winpnp, ('bind_winusb', 'run_elevated', '_post_wm_close', '_terminate', 'interface_path'))):
         for name in names:
             if hasattr(mod, name):

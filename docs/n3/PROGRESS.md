@@ -8,15 +8,15 @@
 | B003 | 2026-12-03 | Delivered, awaiting technical review | **Stage 1 PASS** (one read-only `00/01` over DJI `libusb0_device`, reply `zv300 gl Ver.A`, capture-verified, no state change; attempt 1 aborted safely); remote_playback (aircraft/WL playback, not PC input on current evidence); media architecture; head tracking; independent challenge (video "not demonstrated"); upstream proposal | [B003_REPORT.md](reports/B003_REPORT.md), [REMOTE_PLAYBACK.md](REMOTE_PLAYBACK.md) |
 | B004 | 2026-12-03 | Delivered, awaiting technical review | **Stage 2 PASS** (14 × `00/4f`, manifest `zv300` / 01.00.0900, capture-verified, no state change); passive head-tracking capture: no orientation data on the PC link (only constant `00/82`); media research (all "not demonstrated"; new Exhibit-mode lead); FIRMWARE_0900.md; upstream draft (not sent) | [B004_REPORT.md](reports/B004_REPORT.md), [FIRMWARE_0900.md](FIRMWARE_0900.md) |
 | B005 | 2026-12-03 | Delivered, awaiting technical review | 0900 archive **not obtainable** (no source; toolchain reviewed, unused); media architecture consolidated; video feasibility: no credible legitimate real-time path on stock 0900; upstream branches `n3/upstream-name-normalization` (`3c4cbd1`) and `n3/upstream-manifest-parsing` (`55a403c`) on origin, no PR; contact drafts updated (maintainer + DJI support); decision gate: change direction, suspend video behind triggers T1–T4 (proposed); no hardware | [B005_REPORT.md](reports/B005_REPORT.md), [MEDIA_ARCHITECTURE_0900.md](MEDIA_ARCHITECTURE_0900.md), [VIDEO_FEASIBILITY.md](VIDEO_FEASIBILITY.md) |
+| B006 | 2026-12-03 | Delivered, awaiting technical review | No legitimate 0900 acquisition route (Assistant only flashes; mirror locatable but not used; Zethrus holds the files); E420Z reports PC video into N3 on 0900 via root (category c, not adopted); upstream branches ready on 1.4.0 with DCO and QA fixes, full gates green in isolated clones; reply to Andrii published in #7 via `gh` (owner-approved); no DJI contact (D-032); decision gate **B** | [B006_REPORT.md](reports/B006_REPORT.md), [FIRMWARE_ACQUISITION.md](FIRMWARE_ACQUISITION.md), [UPSTREAM_READINESS.md](UPSTREAM_READINESS.md) |
 
 ## Open owner actions
 
-1. Approve, adapt or hold the maintainer message ([UPSTREAM_CONTACT_DRAFT.md](UPSTREAM_CONTACT_DRAFT.md)),
-   and choose its channel (discussion #10 or issue #7) and account.
-2. Approve, adapt or hold the short DJI support enquiry (same file, second draft).
-3. Approve opening the two upstream PRs (name normalisation, manifest parsing), or hold them until the
-   maintainer has replied.
-4. Decide on the decision gate: suspend video research and hardware work behind triggers T1–T4
-   (B005 report §7, D-030 proposed).
-5. The 0900 firmware archive: no source found; nothing to decide unless one appears (T4).
-6. **Do not run a firmware update** in DJI Assistant; keep it closed when not needed.
+1. Wait for Andrii's answer to our issue #7 reply (published 2026-12-03 22:37 UTC). Any further post
+   needs your approval of the exact text.
+2. Approve opening each of the two upstream PRs ([UPSTREAM_READINESS.md](UPSTREAM_READINESS.md)), and
+   confirm that you certify the DCO sign-off on them.
+3. Decision gate B (B006 report §8) and the proposed B007 (upstream collaboration, including one
+   write-nothing 1.4.0 data point on the N3, which needs your explicit approval).
+4. No DJI contact (D-032, permanent).
+5. **Do not run a firmware update** in DJI Assistant; keep it closed when not needed.

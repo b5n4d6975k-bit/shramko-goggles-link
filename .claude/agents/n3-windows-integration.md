@@ -26,3 +26,4 @@ Focus: product changes only on an agent branch `n3/<wo>-<topic>` from the author
 - Never publish serial numbers, MAC-derived values, account data or personal paths.
 - Label every statement: Verified / Observed / Reported / Hypothesis / Assumption / Proposal.
 - Technical text in English. Report findings, evidence (file:line, URL) and what you could not verify.
+- Never contact DJI Support or DJI directly, and never draft messages to DJI (owner decision D-032).

@@ -2,6 +2,41 @@
 
 Newest first. Read the latest entry before starting a work order.
 
+## R-010 — B006 internal reviews (Sonnet subagents), 2026-12-03
+
+- **Scope:**
+  - F: DJI Assistant acquisition, local and read-only.
+  - R: independent 0900 sources.
+  - A: legitimate receiver deployment.
+  - Q: independent code review of both upstream branches.
+  - E: E420Z repository review after the 2026-12-03 post in #10.
+- **Findings:**
+  - F and R: no legitimate route to the 0900 archive. The mirror URL is in upstream history (corrects
+    B005). Zethrus holds the 0900 extracts.
+  - A: class C, no supported mechanism.
+  - Q: both branches ready after fixes (DCO B1; tests S2; fallback S3; style S4; real-stream S5).
+  - E: E420Z's path is unsupported access with persistent, partly undocumented changes. Its docs state
+    no latency figure.
+- **Disposition:**
+  - All Q findings fixed, or resolved on real data (S5).
+  - F's doubt that 0900 is a real N3 version was rejected with device evidence (B004 manifest).
+  - E's corrections were adopted (V8 latency wording; re-pin to `1bc71d6`).
+- **Approval status:** internal; external review of B006 pending.
+
+## R-009 — External technical review of B005, 2026-12-03
+
+- **Work order:** B005. **Commit reviewed:** `95fe954`.
+- **Reviewer:** project architect / independent technical reviewer (ChatGPT), via the owner.
+- **Findings:**
+  - Accepted as a research delivery with documented blockers.
+  - Firmware acquisition and first-hand 0900 analysis remain incomplete.
+  - The suspension recommendation was **not** accepted as final: one bounded investigation of the
+    remaining gaps comes first.
+- **Approval status:** **Accepted with blockers.** B006 authorized (official and independent
+  acquisition investigation, upstream coordination, branch QA, alternative architecture review,
+  decision gate A/B/C; no hardware).
+- **Owner decision during B006:** no contact with DJI (D-032).
+
 ## R-008 — B005 internal reviews (Sonnet subagents), 2026-12-03
 
 - **Scope:** architectural challenge (D) of MEDIA_ARCHITECTURE_0900, VIDEO_FEASIBILITY and the draft

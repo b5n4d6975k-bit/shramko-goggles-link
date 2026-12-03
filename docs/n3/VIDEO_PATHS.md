@@ -112,6 +112,27 @@ documented service-mode command like Goggles 3's `07/64` is published for N3, th
 could be re-evaluated under the project's existing deploy discipline (checksums, `/vendor`
 remount ro, never `/system`).
 
+### 4.1 B006 update (re-review at HEAD `1bc71d6`, 2026-11-28; agent B006-E, read-only)
+
+- **New public statement (2026-12-03, discussion #10):** E420Z reports low-latency PC video into an N3 on
+  0900 and offers the work. The maintainer replied asking for a licence, a change/undo inventory and a
+  notes PR.
+- **Licence:** MIT ("N3 ROOT contributors"), with AGPL-3.0 carve-outs for natartos-derived files.
+  Compatible with AGPL inbound, but the per-file boundary is incomplete. Some prebuilt `.so` files have
+  no source in the tree.
+- **Access:** a command injection in a stock root service (CWE-78), reached after a Zadig/libusb0 driver
+  swap. The README itself calls it an RCE. No DJI mechanism is involved. Tested on 0900 only.
+- **Persistence:**
+  - The main app is "session-only" by its own words, yet files remain in `/data/dji`, `/data/ui` and
+    `/vendor`.
+  - A boot-persistent root design (`perma-root-exp/`, "not armed", never run) is in the tree.
+  - There is no complete, checksummed change/undo inventory.
+  - SELinux stays enforcing, and `/system` is not written.
+- **Latency:** no end-to-end figure in their docs (only encoder time). 1080p60 at about 30 Mbit/s is
+  author-measured.
+- **Classification:** unsupported access with persistent, partly undocumented changes. Still excluded
+  under this project's rules. Pinned review now `1bc71d6` (previously `f06f501`).
+
 ## 5. Recommendation
 
 1. Treat live PC → N3 video on stock firmware as **not demonstrated** and keep researching within

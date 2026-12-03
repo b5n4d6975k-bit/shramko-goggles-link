@@ -39,8 +39,9 @@ This section is authoritative for the *current* state; HARDWARE.md §§1–6 and
 | Independent PC → N3 communication | **Stage 1 PASS** (B003, 2026-12-03): one read-only DUML `00/01` over DJI's `libusb0_device` from the fork-local tool; reply `zv300 gl Ver.A`; capture shows exactly that one frame; no state change | Verified ([evidence](evidence/b003-stage1-summary.json)) |
 | Firmware manifest read by our tool | **Stage 2 PASS** (B004): `zv300`, `01.00.0900` | Verified ([evidence](evidence/b004-stage2-summary.json)) |
 | Head-pose data on the PC link | None observed in normal operation (B004 passive capture) | Verified for that setup |
-| Inbound video | **Not demonstrated** on stock firmware (not proven impossible); no credible legitimate real-time path on 0900 (B005); research suspended behind triggers T1–T4 (proposed, D-030) | See [VIDEO_FEASIBILITY.md](VIDEO_FEASIBILITY.md), [MEDIA_ARCHITECTURE_0900.md](MEDIA_ARCHITECTURE_0900.md), [VIDEO_PATHS.md](VIDEO_PATHS.md), [REMOTE_PLAYBACK.md](REMOTE_PLAYBACK.md), [FIRMWARE_0900.md](FIRMWARE_0900.md) |
-| Upstream contributions | Branches `n3/upstream-name-normalization` and `n3/upstream-manifest-parsing` on origin (fork); no PR opened | [B005 report](reports/B005_REPORT.md) §5 |
+| Inbound video | **Not demonstrated** on stock firmware (not proven impossible); no credible legitimate real-time path on 0900 (B005); own research paused, decision gate B (B006); a root-exploit path is reported by E420Z (not used here) | See [VIDEO_FEASIBILITY.md](VIDEO_FEASIBILITY.md), [MEDIA_ARCHITECTURE_0900.md](MEDIA_ARCHITECTURE_0900.md), [VIDEO_PATHS.md](VIDEO_PATHS.md), [REMOTE_PLAYBACK.md](REMOTE_PLAYBACK.md), [FIRMWARE_0900.md](FIRMWARE_0900.md) |
+| Upstream contributions | Branches `n3/upstream-name-normalization` and `n3/upstream-manifest-parsing` on upstream 1.4.0, DCO, QA-fixed, gates green; on origin (fork); no PR opened | [UPSTREAM_READINESS.md](UPSTREAM_READINESS.md) |
+| Community N3 video | E420Z reports PC video into N3 on 0900 via a root exploit (2026-12-03, #10); not adopted or run here (D-034) | [B006 report](reports/B006_REPORT.md) §4 |
 
 **Kept out of the upstream PR:** `docs/n3/**` and the fork-local `CLAUDE.md` section
 ([DECISIONS.md](DECISIONS.md) D-016).
@@ -56,7 +57,8 @@ This section is authoritative for the *current* state; HARDWARE.md §§1–6 and
 | [VIDEO_PATHS.md](VIDEO_PATHS.md) | Inbound video pathway comparison and E420Z assessment (B002) |
 | [REMOTE_PLAYBACK.md](REMOTE_PLAYBACK.md), [FIRMWARE_0900.md](FIRMWARE_0900.md) | `remote_playback` assessment (B003); firmware 0900 research (B004) |
 | [MEDIA_ARCHITECTURE_0900.md](MEDIA_ARCHITECTURE_0900.md), [VIDEO_FEASIBILITY.md](VIDEO_FEASIBILITY.md) | 0900 media architecture and per-path video feasibility (B005) |
-| [UPSTREAM_CONTACT_DRAFT.md](UPSTREAM_CONTACT_DRAFT.md) | Unsent drafts to the maintainer and DJI support |
+| [UPSTREAM_CONTACT_DRAFT.md](UPSTREAM_CONTACT_DRAFT.md) | Draft message to the upstream maintainer (DJI is not contacted, D-032) |
+| [FIRMWARE_ACQUISITION.md](FIRMWARE_ACQUISITION.md), [UPSTREAM_READINESS.md](UPSTREAM_READINESS.md) | 0900 acquisition routes; upstream PR readiness (B006) |
 | [HARDWARE.md](HARDWARE.md) | Physical N3 discovery results and safety restrictions |
 | [TESTING.md](TESTING.md) | Diagnostic and test framework design |
 | [DECISIONS.md](DECISIONS.md) | Decision log |

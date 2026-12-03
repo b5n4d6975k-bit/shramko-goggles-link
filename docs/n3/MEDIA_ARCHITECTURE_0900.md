@@ -86,7 +86,7 @@ Labels:
 | Source | Result |
 |---|---|
 | DJI download pages (N3) | Release notes and manuals only; no firmware files |
-| Upstream mirror (aerotab.ru → yandexcloud) | Page URL removed upstream; not indexed; not found |
+| Upstream mirror (aerotab.ru → yandexcloud) | Page URL removed upstream; not indexed; not found. **B006 correction:** the URL is in upstream git history (`013810b`) and the page is live; not downloaded ([FIRMWARE_ACQUISITION.md](FIRMWARE_ACQUISITION.md)) |
 | Community trackers / archives (dji-firmwares.pages.dev, GitHub dji_system.bin archives) | Release notes only, or other products; no `zv300` 0900 file |
 | Upstream researchers (Zethrus, LAP87) | Not yet asked (message draft awaits owner approval) |
 

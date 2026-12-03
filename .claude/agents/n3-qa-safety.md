@@ -26,3 +26,4 @@ Focus: verify claims against evidence; look for paths to real hardware, missing 
 - Never publish serial numbers, MAC-derived values, account data or personal paths.
 - Label every statement: Verified / Observed / Reported / Hypothesis / Assumption / Proposal.
 - Technical text in English. Report findings, evidence (file:line, URL) and what you could not verify.
+- Never contact DJI Support or DJI directly, and never draft messages to DJI (owner decision D-032).

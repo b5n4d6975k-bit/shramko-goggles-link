@@ -13,6 +13,14 @@
 | Technical lead | Claude Code (Opus) in the local session on the owner's PC | Execution, delegation, integration, testing, delivery; owns shared contracts, governing documents, dependencies, CI and final integration; the **only** role that coordinates access to the physical N3. |
 | Development agents | Claude Code subagents or separate sessions (Sonnet preferred for specialised work) | Research, offline implementation, simulated tests, independent reviews within an assigned scope and file set. Never touch the goggles. |
 
+**External contact (D-032, permanent):** nobody in this project contacts DJI Support or DJI directly.
+Contact with the upstream maintainer and independent researchers is allowed; anything published needs
+the owner's approval first.
+
+**Upstream collaboration (D-036, D-037):** the maintainer invited this fork to contribute in issue #7.
+Communication goes through `gh` with the owner's account, and only after the owner approves the exact
+text. Only the technical lead publishes; subagents never post.
+
 ## 2. Reusable agent roles
 
 Definitions live in [`.claude/agents/`](../../.claude/agents/) (fork-local):
