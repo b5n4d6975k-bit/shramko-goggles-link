@@ -37,7 +37,11 @@ import socket
 import subprocess
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+# Guard the checkout being tested: HWGUARD_ROOT, else the current directory if it is a repo root
+# (e.g. an agent worktree on another branch), else the checkout this file lives in (B005 finding).
+_HERE_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+ROOT = os.environ.get('HWGUARD_ROOT') or (
+    os.getcwd() if os.path.isdir(os.path.join(os.getcwd(), 'orchestrator')) else _HERE_ROOT)
 DJI_VID = 0x2CA3
 BLOCKED = []          # names of the stubbed entry points
 HITS = []             # (name, detail) of every blocked call

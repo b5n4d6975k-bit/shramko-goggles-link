@@ -61,3 +61,21 @@ model. From B002-A on, specialised agents use `model: sonnet` unless the lead re
 | B004-L3 | FIRMWARE_0900.md, UPSTREAM_CONTACT_DRAFT.md, report | lead | `docs/n3/**` | all | deliverables | Pending |
 | 2026-12-03 ~21:33 (local) | B004 Stage 2 `B004-S2-001` (owner: "Ja, begge"), owner's elevated PowerShell | lead + owner | **PASS**: 14 frames out, 14 replies, manifest zv300 / 01.00.0900, capture-verified, no state change |
 | 2026-12-03 ~21:37 (local) | B004 passive head-tracking capture (DJI Assistant open, owner moved goggles) | owner | our tool sent nothing; only constant `00/82` at 1/s in all phases |
+
+## B005 (2026-12-03) — no hardware
+
+| ID | Task | Assignee (kind, model) | Files owned | Depends on | Acceptance | Status |
+|---|---|---|---|---|---|---|
+| B005-S | Firmware source URL + extraction-tool review (read, never run) | `n3-firmware-research` (Sonnet) | read-only | — | exact URL, provenance, tool review, extraction plan | Done: no locatable source; tools reviewed |
+| B005-U1 | Upstream branch: device-name whitespace normalisation | `n3-windows-integration` (Sonnet), own worktree | branch `n3/upstream-name-normalization` from `upstream/main`: `orchestrator/winpnp.py`, `tests/test_device_profiles.py` or new test file | — | minimal diff, tests, guards intact, gates | Done: `3c4cbd1`; lead-verified |
+| B005-U2 | Upstream branch: manifest parsing improvements | `n3-windows-integration` (Sonnet), own worktree | branch `n3/upstream-manifest-parsing` from `upstream/main`: `orchestrator/duml.py`, new test file | — | minimal diff, tests, guards intact, gates | Done: `55a403c`; lead-verified on real replies |
+| B005-L1 | Contact draft update, acquisition request, download/verify/extract after approval | lead | `docs/n3/**`, `work/n3/firmware/` | S | integrity verified, extracted read-only | Blocked: no source; drafts updated |
+| B005-A | 0900 pipeline configs | `n3-firmware-research` (Sonnet, local) | read-only on `work/n3/firmware/` | L1 | sources/sinks/direction/modes | Not run: no material (lead consolidated existing evidence) |
+| B005-B | 0900 native network player | `n3-video-media` (Sonnet, local) | read-only | L1 | PC-accessible input? | Not run: no material |
+| B005-C | DLNA + other stock input paths | `n3-firmware-research` (Sonnet, local) | read-only | L1 | completeness, activation | Not run: no material |
+| B005-D | Independent architectural challenge | `n3-qa-safety` (Sonnet) | read-only | A–C | classification of findings | Done (on the lead's consolidation) |
+| B005-L2 | MEDIA_ARCHITECTURE_0900, VIDEO_FEASIBILITY, decision gate, report | lead | `docs/n3/**` | all | deliverables | Done |
+
+Remote-session note: the upstream branches are small and need this PC's hardware guard and test
+environment, and the firmware work needs local material, so local subagents (with worktree isolation
+for code) are used instead of cloud sessions.

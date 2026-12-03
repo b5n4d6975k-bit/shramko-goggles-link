@@ -2,6 +2,29 @@
 
 Newest first. Read the latest entry before starting a work order.
 
+## R-008 — B005 internal reviews (Sonnet subagents), 2026-12-03
+
+- **Scope:** architectural challenge (D) of MEDIA_ARCHITECTURE_0900, VIDEO_FEASIBILITY and the draft
+  decision gate; the lead verified the two upstream branches (U1, U2) independently.
+- **Findings:** D: `latency_first_lvpipe.json` had already been read upstream (the claim that it was
+  missing was stale); evidence labels overstated; unsupported numbers; triggers needed for a
+  suspension. U1/U2: guard root pitfall in worktrees; a worktree-path artifact in
+  `test_scan_injection`.
+- **Disposition:** all adopted except D's "USB speed never shown" (rejected: verified 480 Mbit/s in
+  B001). Guard fixed (D-031).
+- **Approval status:** internal; external review of B005 pending.
+
+## R-007 — External technical review of B004, 2026-12-03
+
+- **Work order:** B004. **Commits reviewed:** `b16c81c`, `dc47b07`.
+- **Reviewer:** project architect / independent technical reviewer (ChatGPT), via the owner.
+- **Findings:** identification and manifest retrieval demonstrated; communication layer sufficient for
+  this phase; the primary objective (real-time PC video) must drive priorities; avoid open-ended research
+  without specific justification; SD-card playback is not real-time FPV.
+- **Approval status:** **Accepted.** B005 authorized (firmware 0900 acquisition with final owner approval,
+  media architecture research, video feasibility, upstream contribution branches, contact draft update,
+  strategic decision gate; no hardware testing).
+
 ## R-006 — B004 internal reviews (Sonnet subagents), 2026-12-03
 
 - **Scope:** Stage 2 USB/DUML (F), Stage 2 safety (G), challenge of media research (D).

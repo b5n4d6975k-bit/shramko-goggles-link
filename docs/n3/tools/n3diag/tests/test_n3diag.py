@@ -145,8 +145,8 @@ def test_stage1_on_real_device_refused_without_approval_chain():
     (dict(frames_sha256='0' * 64), 'exact frames'),
     (dict(firmware='01.00.1000'), 'firmware differs'),
     (dict(device_fingerprint='x'), 'fingerprint differs'),
-    (dict(expires_utc='2026-12-03T17:00:00+00:00'), 'expired'),
-    (dict(expires_utc='2026-12-03T23:00:00+00:00'), 'longer than 2 h'),
+    (dict(expires_utc=(_now() - dt.timedelta(hours=1)).isoformat()), 'expired'),
+    (dict(expires_utc=(_now() + dt.timedelta(hours=3)).isoformat()), 'longer than 2 h'),
     (dict(expires_utc='2026-12-03T18:30:00'), 'without time zone'),
     (dict(work_order=''), 'no work order'),
 ])

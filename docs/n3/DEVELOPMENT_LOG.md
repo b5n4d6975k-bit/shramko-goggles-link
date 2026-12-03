@@ -32,3 +32,8 @@ Chronological record of what was actually done, by whom, with results. Newest la
 | ~21:37 | B004 | owner | Passive head-tracking capture with DJI Assistant | 00/82 only, constant payload, 1.0/s in all phases |
 | ~21:45 | B004 | lead | Evidence summaries, B004 report, full guarded gates | see report §9 |
 | ~21:50 | B004 | owner | Goggles battery at 5 % after the sessions; owner advised to switch off and charge; battery check added to hardware-session preconditions (TEAM.md) | no hardware work pending |
+| ~22:10 | B005 | 3 Sonnet agents (S, U1, U2; U1/U2 in worktrees) | Firmware source + tool review; two upstream branches | No source found; branches `3c4cbd1`, `55a403c` |
+| ~22:20 | B005 | lead + D (Sonnet) | MEDIA_ARCHITECTURE_0900, VIDEO_FEASIBILITY, decision gate; challenge | Corrections applied; one point rejected with evidence |
+| ~22:30 | B005 | lead | Verified both branches (real-reply parse; worktree tests with fixed guard); contact drafts; full gates | see B005 report §9 |
+| note | B005 | U1 agent | One unguarded pytest attempt was blocked by the permission classifier and rerun under the guard | recorded; no hardware contact |
+| ~22:40 | B005 | lead | Final guarded gates: G1–G6 + LINKS PASS (G4 702/1); n3diag 1 clock-dependent test failure fixed (relative expiry), 58 passed | B005 report §9 |
