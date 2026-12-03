@@ -56,6 +56,31 @@ permitted commands yourself instead of describing them.
 - Talk to the project owner in **Norwegian**. Technical documentation and source code stay
   in English.
 
+**Team and governance (permanent, B002-A).** Roles, session/model policy, task coordination,
+hardware-access rules and review process are in [docs/n3/TEAM.md](docs/n3/TEAM.md); assignments
+in [docs/n3/TEAM_TASKS.md](docs/n3/TEAM_TASKS.md); actual work in
+[docs/n3/DEVELOPMENT_LOG.md](docs/n3/DEVELOPMENT_LOG.md); reviews in
+[docs/n3/REVIEW_LOG.md](docs/n3/REVIEW_LOG.md) — read its latest entry before any work order.
+Reusable agent roles: `.claude/agents/n3-*.md`. Owner = final authority; ChatGPT = architect and
+independent reviewer; Claude Code (Opus) = technical lead; Sonnet for specialised agents. No
+merge into `main` and no upstream PR without explicit approval.
+
+**Subagents and parallel work (fork-local, never in the upstream PR).**
+- Use specialized subagents proactively when that improves quality, efficiency, research
+  coverage or independent verification; run independent workstreams in parallel. Do not
+  delegate simple tasks.
+- The main agent is technical lead: it coordinates, validates every finding against evidence,
+  keeps the architecture consistent and owns the final consolidated delivery.
+- Use independent review agents for complex implementations, security assessments and
+  hardware-safety reviews.
+- Give each subagent a clear responsibility and a disjoint set of files; by default subagents
+  only read and report, and the main agent writes the repository files.
+- Every subagent inherits all safety restrictions in this file. **Only the main agent
+  coordinates physical hardware access; subagents never communicate with the connected
+  goggles** (no USB/DUML, no RNDIS traffic, no launcher, no DJI software, no driver changes).
+- Each delivery report lists the subagents used, their findings and any unresolved
+  disagreements.
+
 **Evidence.** Never claim a feature works without test evidence. Label statements as
 *verified fact*, *observed hardware behavior*, *hypothesis*, *unverified assumption* or
 *proposal*. Keep raw outputs under the git-ignored `work/n3/`; commit only redacted copies.

@@ -1,0 +1,89 @@
+# N3 development team and governance (fork-local)
+
+> Fork-local governance for `b5n4d6975k-bit/shramko-goggles-link`, branch
+> `feature/dji-n3-support`. Never part of an upstream pull request (DECISIONS.md D-016/D-017).
+> Established by work order B002-A (2026-12-03); permanent until the project owner changes it.
+
+## 1. Organization
+
+| Role | Who | Authority and duties |
+|---|---|---|
+| Project owner | the human owner | Final decision authority; physical hardware; approvals for risky actions; visual confirmation in the goggles. Communication with the owner is in **Norwegian**. |
+| Architect / independent technical reviewer | ChatGPT (via the owner) | Issues and reviews work orders; accepts or rejects deliveries; findings go into [REVIEW_LOG.md](REVIEW_LOG.md). |
+| Technical lead | Claude Code (Opus) in the local session on the owner's PC | Execution, delegation, integration, testing, delivery; owns shared contracts, governing documents, dependencies, CI and final integration; the **only** role that coordinates access to the physical N3. |
+| Development agents | Claude Code subagents or separate sessions (Sonnet preferred for specialised work) | Research, offline implementation, simulated tests, independent reviews within an assigned scope and file set. Never touch the goggles. |
+
+## 2. Reusable agent roles
+
+Definitions live in [`.claude/agents/`](../../.claude/agents/) (fork-local):
+
+| Agent | File | Focus |
+|---|---|---|
+| USB and DUML protocol specialist | `n3-usb-duml.md` | USB transports, drivers, DUML framing, captures (offline) |
+| Embedded systems and firmware research specialist | `n3-firmware-research.md` | Firmware archives, public research, version compatibility |
+| Video streaming and media architecture specialist | `n3-video-media.md` | Encoders, decoders, players, receiver architectures |
+| Windows application and integration developer | `n3-windows-integration.md` | Launcher/orchestrator integration, registry, tests with fakes |
+| QA, security and hardware-safety reviewer | `n3-qa-safety.md` | Independent review, safety boundaries, test evidence |
+
+## 3. Session and model policy
+
+- Technical lead: Opus. Specialised development sessions and subagents: Sonnet when available
+  (`model: sonnet` for subagents, `model` on `start_session` for sessions).
+- Prefer separate Claude Code sessions (local worktree, or cloud) for independent *development*
+  work that ends in its own branch; use subagents for research, review and pieces whose result
+  the lead needs inside the same turn.
+- Start with at most **two** concurrent development sessions; expand only when task complexity
+  and resources justify it. Small tasks: the lead alone.
+- The lead decides proactively when delegation helps; the owner does not need to ask.
+- Verify a session exists (tool result, `list_sessions`) before claiming it was created.
+
+**Tooling verified on 2026-12-03 (B002-A):** `start_session` (local; cloud environments
+available: three hosted environments), `send_message` / `SendMessage`, `archive_session`
+(asks the owner to approve), `list_start_targets`, subagents via the Agent tool (with `model`
+override). **Not available:** `send_later` (no deferred-send tool in this environment; scheduled
+wake-ups exist only for `/loop`). Cloud sessions run from the pushed branch and have no access to
+the goggles or this PC's USB stack by construction.
+
+## 4. Task coordination (before delegating)
+
+1. Read the governing documents ([CLAUDE.md](../../CLAUDE.md) fork section, this file,
+   [DECISIONS.md](DECISIONS.md)) and the latest entry in [REVIEW_LOG.md](REVIEW_LOG.md).
+2. Define scope, interfaces, dependencies and acceptance criteria.
+3. Assign explicit, non-overlapping file ownership; the lead keeps shared contracts
+   (`device_profiles.py` model table, DUML framing, n3diag `auth`/`runner` contracts), governing
+   docs, dependencies, CI and integration.
+4. Fix the integration order.
+5. For code work, create an agent branch from the authorized work-order baseline
+   (`n3/<wo>-<topic>` from the current `feature/dji-n3-support` commit).
+6. Record the assignment in [TEAM_TASKS.md](TEAM_TASKS.md).
+
+Agents may talk to each other about shared interfaces where the tooling supports it; they cannot
+expand the authorized scope.
+
+## 5. Hardware access
+
+One shared physical resource: the owner's DJI Goggles N3.
+
+- Only the local technical lead coordinates any communication with it, one activity at a time.
+- Remote sessions and subagents do offline research, source analysis, implementation, simulated
+  tests and reviews only.
+- All hardware-safety restrictions in [CLAUDE.md](../../CLAUDE.md) and
+  [HARDWARE.md §7](HARDWARE.md#7-hardware-safety-restrictions-mandatory-from-b001-in-force-until-revised-by-the-owner) apply.
+- Any physical or GUI step: explicit, timed instructions to the owner in Norwegian; stop and wait
+  for confirmation; never wait silently.
+
+## 6. Integration and QA (technical lead)
+
+Review delegated work; resolve conflicting findings (record unresolved disagreements in the
+delivery report); verify security and hardware safety; integrate in dependency order; run tests
+and gates; document actual results; commit and push; archive completed sessions (with the
+owner's approval where the tool asks). A successful commit is never evidence of a working
+implementation.
+
+## 7. Independent review
+
+[REVIEW_LOG.md](REVIEW_LOG.md) records every review: work order, branch and commit, scope,
+findings with severity, file references, test results, unverified assumptions, required
+corrections, approval status. The lead reads the latest review before starting a work order and
+does not go beyond an authorized work order without approval. No merge into `main` and no
+upstream PR without explicit approval.

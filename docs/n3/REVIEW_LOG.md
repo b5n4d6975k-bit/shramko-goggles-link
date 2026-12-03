@@ -1,0 +1,35 @@
+# Review log (fork-local)
+
+Newest first. Read the latest entry before starting a work order.
+
+## R-002 — B002 internal reviews (subagents), 2026-12-03
+
+- **Work order:** B002. **Branch/commit reviewed:** `feature/dji-n3-support`, working tree on
+  top of `bf26a12` (uncommitted B002 changes).
+- **Reviewers:** independent subagents (security/hardware safety; technical/test review), see
+  [reports/B002_REPORT.md](reports/B002_REPORT.md) §13 for findings, severity and the lead's
+  disposition.
+- **Approval status:** internal only; the external technical review of B002 is pending.
+
+## R-001 — External technical review of B001 and B001-A, 2026-12-03
+
+- **Work order:** B001, B001-A. **Branch/commits reviewed:** `feature/dji-n3-support` at
+  `8e3b793`, `528ef65`, `bf26a12`.
+- **Reviewer:** project architect / independent technical reviewer (ChatGPT), via the owner.
+- **Scope:** research and hardware discovery, official DJI software research, passive captures.
+- **Findings:**
+  - (major, documentation) Outdated and contradictory statements about installed tools, driver
+    availability, verified firmware, completed captures, observed Assistant communication,
+    device state changes by official software, remaining acceptance criteria and blockers.
+  - (scope) Evidence establishes N3 identification, USB transport and DUML compatibility
+    *during official DJI Assistant communication* only — not independent application
+    communication, inbound video, ADB access or head tracking.
+  - (process) Fork-specific agent instructions, research tools and project-management documents
+    must be excludable from the upstream PR; maintainer-owned files must be respected.
+- **Test results reviewed:** B001 G1/G6/LINKS; B001-A capture decode (570 frames, CRC-valid).
+- **Unverified assumptions noted:** firmware via menu (requested again in B002), OTG setting.
+- **Required corrections:** reconcile B001 docs (done in B002: corrections table in
+  [B001_REPORT.md](reports/B001_REPORT.md#corrections-after-review-b002-2026-12-03),
+  [PROJECT.md current state](PROJECT.md#current-state-b002-2026-12-03), D-016 exclusion list).
+- **Approval status:** **Accepted** as completed research and hardware discovery, subject to the
+  documentation corrections above. B002 authorized.
