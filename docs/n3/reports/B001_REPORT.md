@@ -1,0 +1,233 @@
+# B001 report — project initialization, source analysis and hardware discovery
+
+Date: 2026-12-03. Branch `feature/dji-n3-support`, base `ae539e7` (= `upstream/main` = release
+1.3.2 + PR #84). Author: Claude Code (Opus 5.5) for the project owner. Status: **delivered,
+awaiting technical review.** No application source was changed; no command was sent to the
+goggles.
+
+## 1. Executive summary
+
+- The physical **DJI Goggles N3 was discovered passively on Windows 11**: VID:PID `2CA3:0020`,
+  product `Goggles_N3`, bcdDevice `0504`, High Speed, one configuration with 8 interfaces
+  (RNDIS 0–1, mass storage 2, vendor bulk `ff/43/01` 3–7). The vendor interfaces have **no
+  driver** on this host (Code 28). The 231-byte descriptor set is **byte-identical**
+  (SHA-256 `467f73ed…9ee0`) to upstream's record of an N3 on firmware 01.00.06.00.
+- **The firmware version could not be read passively** (owner menu reading needed).
+- The upstream app (1.3.2) **refuses N3 by design**: the read-only PnP classifier returns
+  `zv300` / `not_zv902` on this live device, so `Goggles.open()` stops before any packet.
+- **Why N3 is unsupported:** the Goggles 3 ADB-enable command is a no-op on N3 (0500,
+  1100); no stock PC-video input has been found in firmware 0600/0900/1000; the only claimed
+  PC→N3 video (E420Z) uses a stock-service command injection for temporary root on firmware
+  0900 only, writes `/vendor`, and is unverified.
+- **Feasibility:** detection Verified; DUML transport Likely feasible; stock video
+  Potentially blocked; rooted video Unknown (high risk); head tracking Unknown.
+- **Recommendation:** keep `zv300` refused in the product; B002 = owner facts (firmware,
+  USB mode), approved tool setup and full offline gate baseline, offline review of the
+  current E420Z code against the owner's firmware, and a route-decision gate — still no
+  active device commands unless individually approved.
+
+## 2. Repository findings
+
+Verified: `git status` clean; branch `feature/dji-n3-support` tracking
+`origin/feature/dji-n3-support`; `origin` = `b5n4d6975k-bit/shramko-goggles-link`, `upstream`
+= `AndriiShramko/shramko-goggles-link`; `git fetch upstream` → 0 commits ahead of HEAD.
+257 tracked files.
+
+| Area | Finding | Reference |
+|---|---|---|
+| Languages / build | Python PC side; C receiver via NDK r26+; PyInstaller one-file; Swift macOS helper | `AGENTS.md`, `goggles-mods/build.sh`, `packaging/` |
+| USB | pyusb over DJI libusb0 forks, stock libusb0, WinUSB (ctypes), libusb1 on macOS/Linux; DUML on MI_04 `0x04/0x85` | `orchestrator/goggles_usb.py:1-35, 341-431` |
+| Detection | PnP grouping and model classification before any packet; bus-name rules; two-goggles guard | `orchestrator/winpnp.py:202-351`, `orchestrator/device_profiles.py:81-109` |
+| Device commands | DUML frame/CRC; identity `00/ff`; Goggles 3 handshake `00/01,00/51,00/32,00/4f`; enable `07/64` to WMS `0x1B` | `orchestrator/duml.py`, `docs/wip/train-plan/00-common.md:323-330` |
+| Video | Desktop capture → NVENC/AMF/QSV/x264 H.264 (1080p, 1 ref, no B, AUD, 4-bit frame_num) → Eyepiece protocol over `adb forward` TCP 42420 | `eyepiece-pc/`, `docs/ARCHITECTURE.md` |
+| Head tracking | Eyepiece `POSE` (0x81) from goggles → opentrack UDP 4242 | `eyepiece-pc/eyepiece_pc.py`, `docs/ARCHITECTURE.md` |
+| Firmware dependencies | Goggles 3 SELinux `/dev/mem` patch keyed to known builds; receiver hooks the stock UI | `orchestrator/deploy_goggles3.py`, `00-common.md` rule 4 |
+| Init / shutdown | service mode → adb → `/vendor` rw push (checksummed) → ro → inject → forward → stream; watchdog, deadman, `--uninstall` | `shramko_goggles_link.py:643-818`, `orchestrator/deadman.py` |
+| Error handling | Typed exceptions, waiting loops with hints, logs in `%LOCALAPPDATA%` | `shramko_goggles_link.py:467-585` |
+| Model restrictions | `zv902` only; `zv300` → `refused`; `zv900/901` → experimental bridge | `device_profiles.py:30-38` |
+| N3 references | `docs/research/n3/` (24 reports + evidence), `device_profiles.py`, `README`, `CONTRIBUTING.md:20`, `t4-integra-models.md:17-18` | — |
+| Relevant history | `d428891`/`be07560` N3 pack (PR #20, moved from `docs/n3/`); `4f28ca3`, `88de74d`, `3d65485`, `909acfa` 1.3.0 model guards; `2ec0a05`..`4902b08` N3 version matrix (PR #70/#81/#84); `ecea7ca` experimental bridge | `git log` |
+| Agent rules | `CLAUDE.md`/`AGENTS.md`/`llms.txt`/`.github/` are maintainer-owned; G6 flags edits as NOTICE | `AGENTS.md`, `scripts/scan_injection.py` |
+
+Details: [ARCHITECTURE.md](../ARCHITECTURE.md) §1.
+
+## 3. Upstream N3 development status
+
+- **Issues:** #7 (open, main N3 thread: 0500 handshake + no-op enable, `0x60-0x6F` scan
+  harmless, USB-client-mode tip, 1100 log, 0400 macOS detect/refuse), #2 (closed, logs),
+  #49 (0900, 1.2.0 refused), #66 (1.3.0 refuses N3, logs). **PRs:** #20/#46 research pack,
+  #70/#81 version matrix, #84 gist link — all docs; **no N3 code PR exists.** Releases:
+  1.3.0–1.3.2 (2026-12-02) add the model guard. No upstream branch is N3-specific.
+- **Discussions** #10/#18 (Reported): Zethrus (pack), plisek98 (research files on a fork
+  branch, no PR), E420Z (claims PC→N3 video on 0900, 2026-12-03). The maintainer has no N3,
+  gives no date, and requires: fork → PR to protected `main`; read-only research; no unknown
+  commands; no probe scripts in the product; contributors state licence, what is written to
+  the goggles and how to undo it; agent-steering/CI/install files maintainer-only; changes to
+  what is sent to goggles go through a separate goggles-safety review.
+- Maintainer request in #7 (2026-12-02): an N3 log from 1.3.1 on Windows showing the refusal
+  would be welcome. Our live-PnP check covers the classification part without running the
+  launcher.
+
+Details and the attempt table: [RESEARCH.md](../RESEARCH.md).
+
+## 4. Local environment findings
+
+| Tool | State | Relevance |
+|---|---|---|
+| Git 2.52.0 | OK | required |
+| PowerShell 5.1.26100 | OK | discovery |
+| Python 3.14.2 | OK (CI uses 3.13; ruff target py311) | required |
+| pip packages `pytest`, `pyusb`, `ruff` | **missing** | gates G3/G4/G5, USB code |
+| Node.js 26.13.1 | OK | not used by this repo |
+| FFmpeg | **missing** | G2 sender self-test, video tests (release bundles its own) |
+| Wireshark / tshark / USBPcap | **missing** | passive USB capture |
+| ADB (platform-tools) | **missing** | only if an N3 route exposes ADB |
+| Android NDK r26+, bash | **missing** (Git Bash used by the agent harness only) | receiver builds |
+| Rust, C/C++ (MSVC/gcc/clang), CMake | **missing** | not needed by this repo |
+| gh CLI | **missing** | public GitHub API via curl was sufficient |
+| USB utilities | `pnputil` (in-box); USBView/USBTreeView missing; replaced by a fork-local read-only script | discovery |
+| GPU | RTX 4070 Ti (NVENC) | encoder path |
+| DJI Assistant 2 / DJI USB driver | not installed | vendor-interface driver |
+
+Gate G1 run: `python -X utf8 orchestrator/duml.py` → `duml self-check OK; enable packet
+550e04662a1b112740076401349d`. G3/G4/G5 not run (packages missing; D-006). No software was
+installed.
+
+## 5. Actual hardware discovery results
+
+Performed live on the connected N3 (all read-only). Summary; full tables, commands and
+outputs in [HARDWARE.md](../HARDWARE.md); redacted raw decode in
+[b001-usb-descriptors-win.json](../evidence/b001-usb-descriptors-win.json).
+
+```
+device_descriptor: 1201100200000040a32c2000040501020301
+  bcdUSB 2.10, class 00/00/00, EP0 64, VID 0x2CA3, PID 0x0020, bcdDevice 0504, 1 config
+connection: speed high (480 Mbit/s), port protocols USB1.1/USB2.0 (ASM107x hub port 3),
+            superspeed-capable flag true (BOS), configuration 1
+configuration: 213 bytes, 8 interfaces, attr 0x80, 2 mA
+  IAD 0-1 e0/01/03 | MI0 e0/01/03 RNDIS ctrl  0x82 int 8
+  MI1 0a/00/00 RNDIS data  0x81/0x01 bulk 512 | MI2 08/06/50 storage 0x83/0x02 bulk 512
+  MI3..MI7 ff/43/01 "BULK Interface"  OUT 0x03..0x07 / IN 0x84..0x88 bulk 512
+strings: manufacturer "DJI", product "Goggles_N3-<redacted>", serial not requested
+sha256(device+config, 231 B) = 467f73edfc4665762ab3c3633aff7cd25a03483d3ae7d340e4a51098147f9ee0  (= upstream 0600 record)
+Windows drivers: MI0/1 usbrndis6 OK; MI2 USBSTOR OK ("Linux File-Stor Gadget", No Media);
+                 MI3..MI7 no driver, problem code 28
+RNDIS: link up 426 Mbit/s, APIPA 169.254.x.x (no DHCP from goggles), profile Public/NoTraffic
+app classifier on live PnP: code zv300, verdict not_zv902, mode stock -> refused before any packet
+```
+
+Not obtained: firmware version (needs DUML identity or the owner's menu reading); any
+debug/serial/ADB/video interface (none exposed in this mode); SuperSpeed behaviour on a direct
+USB 3 port (untested hypothesis). Owner observation still needed: goggles' USB/OTG mode
+setting and on-screen state during discovery.
+
+## 6. Communication protocol findings
+
+- **Transport (Reported, consistent with Verified descriptors):** DUML v1 frames over bulk
+  MI_04 (`0x04` OUT / `0x85` IN), same as Goggles 2/3/Integra. N3 answers heartbeat `00/00`
+  and identity `00/ff` with valid CRCs; identity text `E3T ZV300 AC <build date>`.
+- **Service mode:** Goggles 3 enable `07/64` → no-op on N3 0500/1100; scan `0x60-0x6F` → no
+  change (0500). No N3 ADB-enable command known.
+- **Network:** RNDIS gadget; stock goggles address `192.168.60.2` (Reported, ARP-confirmed
+  once). A third party reports an unauthenticated command injection in the stock
+  `dji_blackbox` log export reachable over this link (TCP 4444 shell in their tool) on 0900 —
+  a security risk for users regardless of this project; not verified here.
+- **Video in:** none found on stock firmware (simulator disabled/stubbed; native player
+  driven only by local UI IPC). **Video out** (goggles → host) exists in a DJI "mobile" mode
+  (samuelsadok/dji_protocol; N3Live WIP) — not this project's direction.
+- **Head tracking:** no N3-specific evidence.
+
+References: [RESEARCH.md](../RESEARCH.md) §§2–4.
+
+## 7. Technical feasibility assessment
+
+| Capability | Class | Key evidence | Main uncertainty |
+|---|---|---|---|
+| N3 device detection | Verified | Live PnP classification; descriptor match | Firmware version only via active request or menu |
+| USB communication | Likely feasible | Identity replies on 0500 (Windows/WinUSB) and 0600 (Linux) | Needs a driver on MI_04 here (approval); safe command set beyond identity unknown |
+| PC screen mirroring | Potentially blocked (stock); Unknown (rooted) | No stock input path found; one unverified 0900 root claim | Firmware-specific access, `/vendor` writes, recovery |
+| Video streaming | Same as above | Sender side reusable (Verified on Goggles 3 upstream) | N3 decoder limits, receiver |
+| Head tracking | Unknown | Needs goggles-side IMU access | N3 capability not established |
+| Windows compatibility | Likely feasible (enumeration Verified) | In-box RNDIS/USBSTOR; upstream WinUSB bind | Driver change approval |
+| Cross-platform | Likely feasible (detection) | macOS 0400 and Linux 0600 detection reports | Video path as above |
+
+No item is Confirmed unsupported. No confidence percentages are given.
+
+## 8. Architecture recommendation
+
+Keep the product's `zv300` refusal until a video path is proven on real N3 hardware. Build
+research tooling fork-locally (not in the product). When a route is proven, integrate via the
+existing registry: a new `path` for `zv300` behind an experimental flag and an exact firmware
+allow-list, an isolated `orchestrator/deploy_n3.py` (or stock-route module), launcher dispatch
+by `profile.path` (upstream's planned lane `t4-b-registry-ui`), reuse of `eyepiece-pc` if the
+receiver speaks the Eyepiece protocol, and tests with fakes. No changes to the Goggles 3 path;
+no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) §3.
+
+## 9. Risks and blockers
+
+| # | Type | Risk / blocker | Mitigation |
+|---|---|---|---|
+| R1 | Technical, **blocker for video** | No known stock video input; the only claimed route needs temporary root via a command injection, firmware 0900 only | Owner decision gate in B002; offline analysis first |
+| R2 | Hardware safety | Root route writes `/vendor`, can kill the UI and drop the USB composite until power-cycle; a `/system` write can brick (dm-verity restart_on_corruption, no known unbrick) | Never `/system`; full write list + rollback; bench-only; per-action approval |
+| R3 | Firmware fragmentation | Offsets/behaviour differ per build; 1100/1300 payloads encrypted (no offline analysis); owner's firmware unknown | Exact firmware allow-list; get the owner's version |
+| R4 | Regression | No Goggles 3 available to this fork; shared files (`device_profiles`, `goggles_usb`, `winpnp`, launcher) | Isolated module; tests with fakes; maintainer's live G8 |
+| R5 | Process / acceptance | Maintainer has no N3; agent-steering files are maintainer-only; separate goggles-safety review; no probe scripts in product | D-001..D-003; small, well-tested PR; research to `docs/research/n3/` |
+| R6 | Security | Unauthenticated listeners (root shell 4444, video 5572 in third-party tool) on a network link; stock RCE claim | Restrict/close listeners; never ship an open shell |
+| R7 | Legal / support | DJI warranty excludes unauthorized modification; AGPL obligations for receiver code | Owner informed; keep licences and NOTICE |
+| R8 | Environment | Missing `pytest`/`pyusb`/`ruff`/`ffmpeg`/capture tools; vendor interfaces without driver | Approve installs (venv preferred) |
+| R9 | Topology | Goggles behind a USB 2.0 hub port | Prefer a direct root port for later tests |
+| B1 | Blocker (owner) | Firmware version and USB mode not yet known | Owner reads the menu |
+
+## 10. Acceptance criteria checklist
+
+| Criterion | Status | Note |
+|---|---|---|
+| Repository and active branch verified | Complete | §2 |
+| Permanent project instructions established | Complete, with caveat | Fork-local section in `CLAUDE.md` (D-001): upstream forbids it in upstream PRs |
+| Project documentation created | Complete | `docs/n3/` set |
+| Existing application architecture analysed | Complete | §2, ARCHITECTURE.md |
+| Existing upstream N3 development investigated | Complete | §3; discussion #10 read partially (long page; hidden replies) |
+| Local development environment inspected | Complete | §4 |
+| Physical hardware discovery attempted and documented | Complete | §5 |
+| USB identification and interface information collected | Complete, except firmware version | Firmware needs active request or owner reading |
+| Hardware safety restrictions documented | Complete | HARDWARE.md §7, CLAUDE.md |
+| Technical feasibility assessed | Complete | §7 |
+| Proposed architecture documented | Complete | §8 |
+| Recommended B002 outlined | Complete | §11 |
+| Findings, uncertainties and blockers recorded | Complete | §9 |
+| Upstream gates for the commit | Partial | G1 run; G6 injection scan and LINKS run on the new files (see PROGRESS/commit); G3–G5 not run (missing packages, D-006) |
+
+## 11. Recommended B002 scope
+
+**B002 — Environment baseline, owner facts and route decision preparation (no new device commands).**
+
+1. Owner: record firmware version (Settings → About) and USB/OTG mode; connect the N3 directly
+   to a root port; re-run the passive descriptor tool to confirm speed/fingerprint.
+2. With approval: create `.venv` with `pytest==8.3.5`, `ruff==0.17.6`, `pyusb==1.2.1` (CI
+   pins); review G3/G4 isolation; with the N3 unplugged or after that review, run the full
+   gate suite (G1, G3–G6, LINKS) as a baseline. Optionally install ffmpeg for G2.
+3. With approval: install USBPcap + Wireshark; capture one re-plug passively and record what
+   Windows sends during enumeration (baseline for later diffs).
+4. Offline, pinned: review the current E420Z commit against the owner's firmware (access
+   mechanism, every device-side write, rollback, listeners, recovery), extending upstream's
+   [N3_ROOT_RISKS.md](../../research/n3/N3_ROOT_RISKS.md); compare with LAP87's per-build file
+   tables for the owner's version. No execution of third-party code.
+5. Build the fork-local diagnostic harness skeleton (TESTING.md §2) with fake-USB tests only.
+6. Prepare, but do not execute, a written proposal for one bounded DUML identity read (needs a
+   WinUSB bind on MI_04 only, plus rollback of that bind) for the owner/reviewer to approve or
+   reject.
+7. Deliver a route recommendation (stock vs temporary access vs stop) for the owner's decision.
+
+## 12. Files created and modified
+
+Modified:
+- `CLAUDE.md` — appended fork-local N3 section (upstream lines unchanged).
+
+Created:
+- `docs/n3/PROJECT.md`, `docs/n3/ARCHITECTURE.md`, `docs/n3/RESEARCH.md`,
+  `docs/n3/HARDWARE.md`, `docs/n3/TESTING.md`, `docs/n3/DECISIONS.md`, `docs/n3/PROGRESS.md`
+- `docs/n3/work-orders/B001.md`, `docs/n3/reports/B001_REPORT.md`
+- `docs/n3/tools/win_usb_descriptors.py` — read-only descriptor dump (fork-local tool)
+- `docs/n3/evidence/b001-usb-descriptors-win.json` — redacted output of that tool
+
+Not committed (git-ignored): `work/n3/usb-descriptors-*.json` (raw tool output).

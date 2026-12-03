@@ -1,0 +1,358 @@
+{
+  "tool": "docs/n3/tools/win_usb_descriptors.py",
+  "utc": "20261203T162140Z",
+  "devices": [
+    {
+      "hub_instance": "USB\\VID_174C&PID_2074\\5&CC3F949&0&10",
+      "port": 3,
+      "device_descriptor": {
+        "bcdUSB": "2.10",
+        "class": "00/00/00",
+        "bMaxPacketSize0": 64,
+        "idVendor": "0x2CA3",
+        "idProduct": "0x0020",
+        "bcdDevice": "0504",
+        "iManufacturer": 1,
+        "iProduct": 2,
+        "iSerialNumber": 3,
+        "bNumConfigurations": 1,
+        "raw_hex": "1201100200000040a32c2000040501020301"
+      },
+      "connection": {
+        "speed_code": 2,
+        "speed": "high (480 Mbit/s)",
+        "current_configuration": 1,
+        "device_is_hub": false,
+        "connection_status": 1,
+        "open_pipes_seen_by_hub": [
+          {
+            "address": "0x82",
+            "type": "interrupt",
+            "wMaxPacketSize": 8
+          },
+          {
+            "address": "0x81",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x01",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x03",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x84",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x04",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x85",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x05",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x86",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x06",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x87",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x07",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x88",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x83",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          },
+          {
+            "address": "0x02",
+            "type": "bulk",
+            "wMaxPacketSize": 512
+          }
+        ],
+        "port_protocols": [
+          "USB1.1",
+          "USB2.0"
+        ],
+        "v2_flags": {
+          "device_is_operating_at_superspeed_or_higher": false,
+          "device_is_superspeed_capable_or_higher": true,
+          "device_is_operating_at_superspeedplus_or_higher": false,
+          "device_is_superspeedplus_capable_or_higher": false
+        }
+      },
+      "configuration_descriptor_hex": "0902d5000801048001080b0002e00103070904000001e0010305052400100105240100010424020005240600010705820308000909040100020a000006070581020002000705010200020009040200020806500907058302000200070502020002010904030002ff43010b07050302000200070584020002000904040002ff43010c07050402000200070585020002000904050002ff43010d07050502000200070586020002000904060002ff43010e07050602000200070587020002000904070002ff43010f0705070200020007058802000200",
+      "configuration": [
+        {
+          "type": "configuration",
+          "wTotalLength": 213,
+          "bNumInterfaces": 8,
+          "bConfigurationValue": 1,
+          "bmAttributes": "0x80",
+          "bMaxPower_mA": 2
+        },
+        {
+          "type": "interface association",
+          "bFirstInterface": 0,
+          "bInterfaceCount": 2,
+          "class": "e0/01/03"
+        },
+        {
+          "type": "interface",
+          "bInterfaceNumber": 0,
+          "bAlternateSetting": 0,
+          "bNumEndpoints": 1,
+          "class": "e0/01/03",
+          "class_name": "wireless controller (RNDIS when 01/03)",
+          "iInterface": 5,
+          "endpoints": [
+            {
+              "address": "0x82",
+              "dir": "IN",
+              "type": "interrupt",
+              "wMaxPacketSize": 8,
+              "bInterval": 9
+            }
+          ],
+          "class_specific": [
+            "0524001001",
+            "0524010001",
+            "04240200",
+            "0524060001"
+          ],
+          "interface_string": "RNDIS Communications Control"
+        },
+        {
+          "type": "interface",
+          "bInterfaceNumber": 1,
+          "bAlternateSetting": 0,
+          "bNumEndpoints": 2,
+          "class": "0a/00/00",
+          "class_name": "CDC data",
+          "iInterface": 6,
+          "endpoints": [
+            {
+              "address": "0x81",
+              "dir": "IN",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            },
+            {
+              "address": "0x01",
+              "dir": "OUT",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            }
+          ],
+          "interface_string": "RNDIS Ethernet Data"
+        },
+        {
+          "type": "interface",
+          "bInterfaceNumber": 2,
+          "bAlternateSetting": 0,
+          "bNumEndpoints": 2,
+          "class": "08/06/50",
+          "class_name": "mass storage",
+          "iInterface": 9,
+          "endpoints": [
+            {
+              "address": "0x83",
+              "dir": "IN",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            },
+            {
+              "address": "0x02",
+              "dir": "OUT",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 1
+            }
+          ],
+          "interface_string": "Mass Storage"
+        },
+        {
+          "type": "interface",
+          "bInterfaceNumber": 3,
+          "bAlternateSetting": 0,
+          "bNumEndpoints": 2,
+          "class": "ff/43/01",
+          "class_name": "vendor specific",
+          "iInterface": 11,
+          "endpoints": [
+            {
+              "address": "0x03",
+              "dir": "OUT",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            },
+            {
+              "address": "0x84",
+              "dir": "IN",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            }
+          ],
+          "interface_string": "BULK Interface"
+        },
+        {
+          "type": "interface",
+          "bInterfaceNumber": 4,
+          "bAlternateSetting": 0,
+          "bNumEndpoints": 2,
+          "class": "ff/43/01",
+          "class_name": "vendor specific",
+          "iInterface": 12,
+          "endpoints": [
+            {
+              "address": "0x04",
+              "dir": "OUT",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            },
+            {
+              "address": "0x85",
+              "dir": "IN",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            }
+          ],
+          "interface_string": "BULK Interface"
+        },
+        {
+          "type": "interface",
+          "bInterfaceNumber": 5,
+          "bAlternateSetting": 0,
+          "bNumEndpoints": 2,
+          "class": "ff/43/01",
+          "class_name": "vendor specific",
+          "iInterface": 13,
+          "endpoints": [
+            {
+              "address": "0x05",
+              "dir": "OUT",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            },
+            {
+              "address": "0x86",
+              "dir": "IN",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            }
+          ],
+          "interface_string": "BULK Interface"
+        },
+        {
+          "type": "interface",
+          "bInterfaceNumber": 6,
+          "bAlternateSetting": 0,
+          "bNumEndpoints": 2,
+          "class": "ff/43/01",
+          "class_name": "vendor specific",
+          "iInterface": 14,
+          "endpoints": [
+            {
+              "address": "0x06",
+              "dir": "OUT",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            },
+            {
+              "address": "0x87",
+              "dir": "IN",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            }
+          ],
+          "interface_string": "BULK Interface"
+        },
+        {
+          "type": "interface",
+          "bInterfaceNumber": 7,
+          "bAlternateSetting": 0,
+          "bNumEndpoints": 2,
+          "class": "ff/43/01",
+          "class_name": "vendor specific",
+          "iInterface": 15,
+          "endpoints": [
+            {
+              "address": "0x07",
+              "dir": "OUT",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            },
+            {
+              "address": "0x88",
+              "dir": "IN",
+              "type": "bulk",
+              "wMaxPacketSize": 512,
+              "bInterval": 0
+            }
+          ],
+          "interface_string": "BULK Interface"
+        }
+      ],
+      "bos": [
+        {
+          "capability": "USB 2.0 extension",
+          "hex": "0710020e010000",
+          "LPM": true
+        },
+        {
+          "capability": "SuperSpeed",
+          "hex": "0a1003000f00010aff01"
+        }
+      ],
+      "device_qualifier_hex": "0a061002000000400100",
+      "langid": "0x0409",
+      "manufacturer": "DJI",
+      "product_redacted": "Goggles_N3-<redacted>",
+      "serial_string": "not requested (index 3)",
+      "instance": "USB\\VID_2CA3&PID_0020\\<redacted>"
+    }
+  ]
+}

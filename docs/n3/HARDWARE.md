@@ -1,0 +1,152 @@
+# DJI Goggles N3 — hardware discovery and safety restrictions
+
+Discovery session: **2026-12-03, ~17:10–17:25 local (UTC+1)**, B001. All operations were
+read-only queries of Windows (PnP, SetupAPI/CfgMgr, NDIS, storage, event log) plus standard
+USB chapter-9 `GET_DESCRIPTOR` requests issued through the parent hub driver. **No vendor,
+class or DUML command, no bulk transfer, no driver change, no ping/ARP was sent by us.**
+Serial numbers, MAC-derived addresses and the BOS container ID are redacted.
+
+## 1. Host
+
+| Item | Value | Label |
+|---|---|---|
+| OS | Windows 11 Pro 10.0.26200 (64-bit), Norwegian locale | Verified |
+| USB controller | Intel USB 3.20 xHCI (`PCI\VEN_8086&DEV_7A60`), USB 3.0 root hub | Verified |
+| Path to goggles | Root hub → **ASMedia ASM107x hub** (`USB\VID_174C&PID_2074`, "Generic USB hub", USB 1.1/2.0 port protocols) → port 3 → N3 | Verified |
+| GPU | NVIDIA GeForce RTX 4070 Ti, driver 32.0.16.1692 (NVENC-class GPU) | Verified |
+| DJI software | No DJI Assistant 2 / DJI driver pack installed; no DJI INF in the driver store | Verified |
+| libusb | `libusb0.dll`, `libusbK.dll` in System32 (from unrelated libwdi installs: two libusbK INFs for non-DJI devices) | Verified |
+
+The goggles' first enumeration on this host: `2026-12-03 17:10:10` (Kernel-PnP events 400/410).
+
+## 2. Device identification
+
+| Field | Value | Label |
+|---|---|---|
+| VID / PID | `0x2CA3` / `0x0020` (DJI; shared with Goggles 3, Goggles 2, Integra and other DJI products) | Verified |
+| bcdUSB / bcdDevice | `2.10` / `0504` (USB device revision — **not** a firmware version) | Verified |
+| Device class | `00/00/00` (per-interface), bMaxPacketSize0 64, 1 configuration | Verified |
+| Manufacturer string | `DJI` | Verified |
+| Product string (bus-reported) | `Goggles_N3-<serial redacted>`; Windows' BusReportedDeviceDesc shows `Goggles_N3 -<serial redacted>` | Verified |
+| Serial string | index 3, **not requested**; Windows' instance id holds a generic-looking serial (redacted) | — |
+| Speed | **High Speed (480 Mbit/s)** | Verified |
+| Device qualifier | `0a061002000000400100` (other-speed config count 1) | Verified |
+| BOS | USB 2.0 Extension (LPM supported); **SuperSpeed capability** (`wSpeedsSupported=0x000F`, functionality from full speed); container ID (redacted) | Verified |
+| Descriptor fingerprint | device + configuration = 231 bytes, SHA-256 `467f73edfc4665762ab3c3633aff7cd25a03483d3ae7d340e4a51098147f9ee0` | Verified |
+
+**Match with upstream evidence.** The 231-byte descriptor set is **byte-identical** to the
+upstream record of an N3 on owner-reported firmware `01.00.06.00`
+([n3_usb_cache.json](../research/n3/evidence/n3_usb_cache.json), Linux sysfs). This shows the
+USB composition is the same; it does **not** establish this unit's firmware version
+(a reporter on 0400 also described the same layout in issue #7).
+
+**Hypothesis (SuperSpeed).** The BOS advertises SuperSpeed capability, but the device ran at
+High Speed behind a USB 2.0 hub port. Whether a direct USB 3 root-port connection enumerates
+at 5 Gbit/s is untested (upstream's Linux capture was also 480 Mbit/s; that port's
+capability is unknown). Relevant only if bandwidth becomes a constraint (1080p H.264 at
+tens of Mbit/s fits comfortably in High Speed).
+
+## 3. Interfaces (configuration 1, 213 bytes, 8 interfaces, bus-powered attr 0x80, 2 mA)
+
+| MI | Class | Interface string | Endpoints | Windows driver | Status |
+|---|---|---|---|---|---|
+| IAD 0–1 | `e0/01/03` | — | — | — | — |
+| 0 | `e0/01/03` RNDIS control | RNDIS Communications Control | `0x82` IN interrupt 8 B | `usbrndis6` (wceisvista.inf, in-box) | OK |
+| 1 | `0a/00/00` CDC data | RNDIS Ethernet Data | `0x81` IN, `0x01` OUT, bulk 512 | (part of RNDIS) | OK |
+| 2 | `08/06/50` mass storage (SCSI, BBB) | Mass Storage | `0x83` IN, `0x02` OUT, bulk 512 | `USBSTOR` (in-box) | OK |
+| 3 | `ff/43/01` vendor | BULK Interface | `0x03` OUT, `0x84` IN, bulk 512 | none | **Code 28** (no driver) |
+| 4 | `ff/43/01` vendor | BULK Interface | `0x04` OUT, `0x85` IN, bulk 512 | none | **Code 28** |
+| 5 | `ff/43/01` vendor | BULK Interface | `0x05` OUT, `0x86` IN, bulk 512 | none | **Code 28** |
+| 6 | `ff/43/01` vendor | BULK Interface | `0x06` OUT, `0x87` IN, bulk 512 | none | **Code 28** |
+| 7 | `ff/43/01` vendor | BULK Interface | `0x07` OUT, `0x88` IN, bulk 512 | none | **Code 28** |
+
+- No ADB-class, serial (CDC ACM), UVC/video or HID interface is exposed in this mode.
+- MI_04 (`0x04`/`0x85`) is the interface upstream uses for DUML on Goggles 3 and that
+  upstream research used for the N3 identity exchange.
+- The vendor interfaces are unusable on this host until a driver (WinUSB/libusb0/DJI) is
+  bound — **driver installation is prohibited without approval**.
+
+## 4. Function-level observations
+
+**RNDIS network (Observed).** Adapter "Ethernet 2", *Remote NDIS based Internet Sharing
+Device*, status Up, reported link speed 426 Mbit/s. No DHCP server answered: IPv4 is APIPA
+`169.254.x.x/16`; network profile *Public*, IPv4 connectivity *NoTraffic*. Windows' own
+neighbour discovery lists one IPv6 link-local peer (MAC-derived, redacted) as *Unreachable*.
+Upstream offline tracing found the stock goggles address `192.168.60.2` on `rndis0`
+(Reported, [N3_USB_NETWORK.md](../research/n3/N3_USB_NETWORK.md)); we sent nothing to it.
+Note: Windows itself emits DHCP/ND traffic on any new adapter; that is OS behaviour, not
+traffic initiated by this work.
+
+**Mass storage (Observed).** Disk "Linux File-Stor Gadget USB Device" (`USBSTOR\DISK&VEN_LINUX&PROD_FILE-STOR_GADGET&REV_0504`),
+size 0, **No Media**, RAW. Most likely no microSD card inserted or storage not exported in
+this mode (Hypothesis). Nothing was read from or written to it.
+
+**Firmware version: not available passively.** No standard descriptor carries it. Upstream
+obtains it from the DUML identity reply (an active request) or from the goggles menu.
+**Owner action:** read the firmware version from the goggles' settings (About) and record it.
+
+**USB mode.** The goggles enumerated as a USB device (not host). Issue #7 reports N3 must be
+set to USB client / "Wired Connection to Computer" mode for a PC connection, and that with
+the display off it switches to USB host (Reported). The owner's current menu setting is not
+yet recorded (owner action).
+
+## 5. How the upstream application sees this device (read-only, Verified)
+
+Running only the app's PnP classifier (`winpnp.dji_devices()`, `pick_device()`; SetupAPI
+reads, no USB I/O) on live data:
+
+```
+bus_name: Goggles_N3-<redacted>
+layout: {0: 'rndis', 5: 'bulk', 6: 'bulk', 2: 'storage', 7: 'bulk', 3: 'bulk', 4: 'bulk'}
+code: zv300 verdict: not_zv902 kind: goggles
+mode(): stock
+pick_device verdict: not_zv902
+lookup(zv300): Profile(code='zv300', name='DJI Goggles N3', path='refused', service_mode_allowed=False, supported=False, ...)
+```
+
+With verdict `not_zv902`, `goggles_usb.Goggles.open()` raises `NotGoggles3` before opening
+any interface (`orchestrator/goggles_usb.py:383-384`), and the launcher prints the refusal
+(`shramko_goggles_link.py:722-725`). This confirms by code + live PnP data that 1.3.2 sends
+nothing to this N3 on Windows. The launcher itself was **not** run (B001 rule), and USB
+traffic was not captured, so "nothing sent" rests on code reading for the step after
+classification.
+
+## 6. Commands used (reproducible)
+
+```powershell
+Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -match 'VID_2CA3' }
+Get-PnpDeviceProperty -InstanceId <id> -KeyName DEVPKEY_Device_BusReportedDeviceDesc,DEVPKEY_Device_Service,DEVPKEY_Device_ProblemCode,...
+Get-NetAdapter -IncludeHidden | Where-Object { $_.PnPDeviceID -match 'VID_2CA3' }; Get-NetIPAddress -InterfaceIndex <n>
+Get-Disk | Where-Object BusType -eq 'USB'
+pnputil /enum-drivers
+Get-WinEvent -LogName 'Microsoft-Windows-Kernel-PnP/Configuration'
+python -X utf8 docs/n3/tools/win_usb_descriptors.py      # hub-IOCTL descriptor dump, see the tool's docstring
+python -X utf8 -c "import sys; sys.path.insert(0,'orchestrator'); import winpnp; print(winpnp.dji_devices())"
+```
+
+Full decoded output: [evidence/b001-usb-descriptors-win.json](evidence/b001-usb-descriptors-win.json).
+Raw unredacted output stays in the git-ignored `work/n3/`.
+
+## 7. Hardware safety restrictions (mandatory; from B001, in force until revised by the owner)
+
+Permitted: passive USB discovery; standard descriptor inspection; reading Windows device
+information; reading existing logs; source analysis; public research; passive USB capture
+with already-installed tools (none installed today).
+
+Prohibited without explicit owner approval for the specific action:
+
+1. Firmware modification or flashing; bootloader modification.
+2. Writing to device storage or system partitions (and, from upstream, never `/system`).
+3. Sending undocumented or unverified vendor-specific commands — in this project this
+   includes **every** DUML packet (even the identity request `00/ff`) and any bulk transfer.
+4. Starting the existing application's communication against N3 before its initialization
+   sequence is reviewed for N3 — including `shramko_goggles_link.py`, `Goggles.open()`,
+   `detect()`, `enable()`, `deploy_goggles3`, `mac/debug_usb.py`, `linux/goggles_link_linux.py`.
+5. Bypassing model compatibility restrictions (`device_profiles`, `--experimental-*`).
+6. Replacing USB drivers; installing Zadig, WinUSB, libusb or DJI drivers.
+7. Changing device operating or USB modes.
+8. Executing unreviewed third-party scripts or binaries (e.g. published N3 root tools).
+9. Any operation that could permanently modify or disable the goggles.
+
+Also: a successful USB transfer is never evidence that a command is safe; one live session at
+a time; record before/after device state for any approved active step.
