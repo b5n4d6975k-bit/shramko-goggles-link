@@ -135,3 +135,22 @@ There is no Goggles 3 evidence, so no change was made. It is a question in the m
 2. Confirm that you certify the DCO for these commits (the sign-off is in your fork identity's name).
 3. Preferably after the maintainer has seen the contact message. The maintainer asks contributors to
    discuss first in #10 or #7.
+
+## 8. B007 status (2026-12-04)
+
+- **Compatible with current upstream:**
+  - Both branches rebased locally onto `upstream/main` `38d8ede`: `af71dc4` and `6acae9c`, not pushed.
+  - The four new upstream commits touch only README and one unrelated test, and `merge-tree` is clean.
+  - Full guarded gates were run with the hardened guard (B007 report §10).
+- **Content check of the diffs:**
+  - Only the two product files per branch.
+  - No governance documents, captures, serials, personal paths or proprietary material.
+  - The N3 guard is unchanged.
+- **New evidence for PR 1:** upstream 1.4.0 itself logs `Goggles_N3 ` with a trailing space on our N3
+  (issue #7 comment of 2026-12-04).
+- **Submission:** waits for Andrii's response (B007 §5). It then needs:
+  - the owner's explicit DCO certification;
+  - separate approval of each PR;
+  - a final rebase;
+  - `gh pr create` from the fork branch to `AndriiShramko/shramko-goggles-link:main`, with the URL
+    reported.

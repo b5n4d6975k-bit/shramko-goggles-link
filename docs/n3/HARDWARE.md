@@ -186,3 +186,32 @@ Owner-approved, fork-local, one read-only request; full record in
   `00/51`/`00/32` prefix; capture-verified; no state change ([evidence](evidence/b004-stage2-summary.json)).
 - **Head tracking:** with DJI Assistant reading MI_04, still/yaw/pitch/still phases showed only `00/82`
   at 1.0/s with one identical payload throughout ([evidence](evidence/b004-headtrack-summary.json)).
+
+## 10. B007 — upstream 1.4.0 write-nothing check (2026-12-04 00:03 local)
+
+The maintainer asked for this data point in issue #7. It was owner-approved, with the battery at 30 % or
+more.
+
+**Setup:**
+- Program: `v1.4.0` from source (tag object `9ff5078` → `79be78b`, matching GitHub's refs), run
+  **non-elevated** by the lead.
+- adb: replaced by the `n3diag` adb stub, so no adb server was started.
+- `SHRAMKO_GOGGLES` was unset, and DJI Assistant was closed.
+- Capture: USBPcap on the N3 only, started by the owner from an elevated PowerShell (D-020) with
+  `n3diag.upstream_check`.
+
+| Run | Result | Capture (host → device in the run window) |
+|---|---|---|
+| `--selfcheck` | `-> DJI Goggles N3`; `USB link: … is not a Goggles 3`; FAIL only because FFmpeg was not configured | Only Windows' RNDIS (iface 0/1) and mass-storage (EP 0x02/0x83) traffic |
+| normal start (`--no-update-check`) | "DJI Goggles N3 found on USB. It is not a DJI Goggles 3, so this program leaves it as it is … Nothing was sent to it"; exit 1 after 0.4 s | Same |
+
+**Verdict (Verified):**
+- Nothing was sent to the vendor interfaces MI_03–07, including the DUML interface MI_04.
+- No class or vendor request was addressed to them, and no configuration change was made.
+- The PnP state was identical before and after.
+- The owner reported the goggles' menu as normal.
+- The SET_CONFIGURATION and GET_DESCRIPTOR records at capture start are USBPcap's injected descriptors.
+
+**Side finding:** the 1.4.0 log prints the bus name with a trailing space (`Goggles_N3 `).
+
+Evidence: [evidence/b007-upstream140-n3-summary.json](evidence/b007-upstream140-n3-summary.json).

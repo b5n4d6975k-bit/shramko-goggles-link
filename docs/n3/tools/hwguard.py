@@ -11,6 +11,9 @@ Goggles N3 on USB and DJI's libusb0 driver bound to it. install() replaces, in t
                                    WinUsbLink classes are left real since B006: upstream 1.4.0 tests run
                                    them on fake devices, and they cannot reach hardware without the
                                    stubbed entry points;
+  * goggles_usb.WinUsbLink.open (class level; a test that needs it sets its own on the instance),
+    usb.backend.libusb0/libusb1/openusb.get_backend, win_usb_descriptors.dump (fork-local hub IOCTLs)
+                                -> stubs (B007: no direct backend or device-path access either);
   * winpnp.bind_winusb, run_elevated, _post_wm_close, _terminate, interface_path
                                 -> stubs (no driver change, elevation, window close or process kill);
   * socket.create_connection / socket.socket.connect to 192.168.60.0/24 and 169.254.0.0/16
@@ -22,9 +25,16 @@ Tests that need a stubbed function monkeypatch it with their own fake, which rep
 that test. Every stub hit is counted, even when the caller swallows the exception (goggles_usb
 catches broad exceptions in places); the pytest plugin fails the session if any hit occurred.
 
-Limits (not covered): child Python processes started by tests (they do not inherit the stubs),
-ctypes loads of libusb0*.dll outside goggles_usb, modules loaded by path under another name. The
-real device is additionally protected by the product's own N3 refusal (device_profiles).
+Limits (not covered; B007 review B007-G):
+  * child Python processes started by tests or scripts (they do not inherit the stubs);
+  * ctypes CreateFileW / DeviceIoControl / WinDLL('winusb') on device paths outside
+    WinUsbLink.open (no such caller in upstream product code, scripts, mac or tests at review time);
+  * private pyusb internals (usb.backend.*._LibUSB, _load_library, usb.core.Device built directly)
+    and names captured before install() (e.g. `from usb.core import find` at import time);
+  * win_usb_descriptors: only dump() is stubbed (_ioctl, _get_descriptor, main are not); running it
+    as a script under this wrapper is refused below. It is a lead-only, owner-approved tool;
+  * modules loaded by path under another name.
+The real device is additionally protected by the product's own N3 refusal (device_profiles).
 
 Use:
   pytest:   PYTHONPATH=docs/n3/tools python -m pytest -p hwguard tests
@@ -35,6 +45,7 @@ Not product code. AGPL-3.0-or-later.
 """
 from __future__ import annotations
 
+import importlib
 import ipaddress
 import os
 import runpy
@@ -138,6 +149,24 @@ def install():
         BLOCKED.append('usb.core.find')
     except ImportError:
         pass
+    # B007 hardening (B006-G proposals): class-level open of the WinUSB link, direct pyusb backends,
+    # and the fork-local hub-descriptor tool.
+    if hasattr(goggles_usb, 'WinUsbLink') and hasattr(goggles_usb.WinUsbLink, 'open'):
+        goggles_usb.WinUsbLink.open = _stub('goggles_usb.WinUsbLink.open')
+        BLOCKED.append('goggles_usb.WinUsbLink.open')
+    for backend in ('libusb0', 'libusb1', 'openusb'):
+        try:
+            mod = importlib.import_module('usb.backend.' + backend)
+        except Exception:  # noqa: BLE001 - backend module missing or not loadable here
+            continue
+        mod.get_backend = _stub(f'usb.backend.{backend}.get_backend')
+        BLOCKED.append(f'usb.backend.{backend}.get_backend')
+    try:
+        import win_usb_descriptors
+        win_usb_descriptors.dump = _stub('win_usb_descriptors.dump')
+        BLOCKED.append('win_usb_descriptors.dump')
+    except Exception:  # noqa: BLE001 - not on the path, or not Windows
+        pass
     _guard_network()
     _guard_subprocess()
     os.environ['SHRAMKO_HWGUARD'] = '1'
@@ -167,6 +196,9 @@ def pytest_sessionfinish(session, exitstatus):
 if __name__ == '__main__':
     if len(sys.argv) < 2:
         sys.exit('usage: hwguard.py SCRIPT [args...]')
+    if os.path.basename(sys.argv[1]).lower() == 'win_usb_descriptors.py':
+        sys.exit('hwguard: refused: win_usb_descriptors.py reads hub descriptors directly; it is not '
+                 'protected by this wrapper (lead-only, owner-approved tool)')
     install()
     print('hwguard: ' + ', '.join(BLOCKED), flush=True)
     script = sys.argv[1]

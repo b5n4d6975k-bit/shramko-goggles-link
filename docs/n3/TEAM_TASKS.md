@@ -28,6 +28,7 @@ model. From B002-A on, specialised agents use `model: sonnet` unless the lead re
 | 2026-12-03 19:25:53–19:26 (local) | B003 Stage 1 attempt `B003-S1-001` (owner: "Ja, kjør trinn 1") | lead | aborted in `open()` before any bulk write: MI_04 node product string did not match; transport sent 0 frames; no state change; approval burned; the elevated USBPcapCMD child kept running and needs the owner to stop it |
 | 2026-12-03 ~20:27 (local) | Passive capture self-test of the revised capture wrapper (no request sent) | lead | USBPcapCMD (manifest `asInvoker`) again ended up as an elevated process (PID 2932; UAC policy: consent prompt on secure desktop) and could not be stopped from the non-elevated session; owner asked to stop it and to say whether a UAC dialog appeared |
 | 2026-12-03 (after 20:27) | Owner stopped PID 2932 via Task Manager | owner | Owner confirms a UAC consent dialog appeared and was answered **Yes** (the elevation was not announced in advance — process gap, now covered by the CLAUDE.md interaction rules) |
+| 2026-12-04 ~00:03 (local) | B007 upstream 1.4.0 write-nothing check (owner: "Minst 30 %, godkjent"); capture from the owner's elevated PowerShell, program run non-elevated by the lead | lead + owner | 1.4.0 refused the N3 (`--selfcheck` → "DJI Goggles N3"; normal start → "leaves it as it is"); capture: nothing to MI_03..07, no configuration change; PnP unchanged; owner: menu normal |
 
 ## B003 (2026-12-03)
 
@@ -96,3 +97,21 @@ for code) are used instead of cloud sessions.
 
 Remote-session note (B006): not used. F needs this PC's DJI install, L1 needs the local guard and the
 captures, and the web research is short and has to be checked here by the lead anyway.
+
+## B007 (2026-12-03/04) — one owner-approved hardware session
+
+| ID | Task | Assignee (kind, model) | Files owned | Depends on | Acceptance | Status |
+|---|---|---|---|---|---|---|
+| B007-R | Independent review of the v1.4.0 N3 refusal path | `n3-qa-safety` (Sonnet) | read-only (`git show v1.4.0`) | — | trace, verdict, conditions, expected traffic | Done: yes with conditions |
+| B007-G | Review of the hwguard hardening | `n3-qa-safety` (Sonnet) | read-only | L2 | safe/unsafe, residuals | Done: safe with notes |
+| B007-H | N3 hardware architecture (public sources) | `n3-firmware-research` (Sonnet) | read-only, web | — | draft HARDWARE_ARCHITECTURE.md, block diagram | Done: base pass written by the lead (§1–12) |
+| B007-H2 | Supplement: Goggles 3 comparison (ggurov repo), component inventory, compatibility barrier | `n3-firmware-research` (Sonnet) | read-only, web + `git show upstream/main` | H | §13–19 draft | Done: adopted with lead additions |
+| B007-HR | Independent technical review of the hardware architecture document | `n3-qa-safety` (Sonnet) | read-only | H2 | claims vs sources, labels, overreach | Done: accept after fixes; fixes applied |
+| B007-L1 | Collaboration policy, governance, #7/#10 monitoring, replies via `gh` | lead + owner | `CLAUDE.md` fork section, `docs/n3/**`, agents | — | approved texts published | Done: 1 comment published |
+| B007-L2 | hwguard hardening, `upstream_check`, adb stub, tests, regression gates | lead | `docs/n3/tools/**` | G | gates green | Done (report §10) |
+| B007-L3 | 1.4.0 write-nothing N3 check (hardware) | lead + owner | hardware; `work/n3/runs/` | R | capture verdict, redacted log | Done: refused, nothing sent |
+| B007-L4 | PR readiness on current upstream | lead | clones in `work/n3/qa/` | — | compatible, clean | Done; submission pending Andrii and the owner |
+| B007-L5 | Inventory template, report, B008 scope | lead | `docs/n3/**` | all | deliverables | Done |
+
+Remote-session note (B007): not used. Everything needed this PC's hardware, capture or guard, or was
+small local documentation.

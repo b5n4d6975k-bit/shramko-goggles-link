@@ -2,6 +2,36 @@
 
 Newest first. Read the latest entry before starting a work order.
 
+## R-012 — B007 internal reviews (Sonnet subagents), 2026-12-04
+
+- **Scope:**
+  - R: v1.4.0 N3 refusal path (static);
+  - G: hwguard hardening;
+  - HR: HARDWARE_ARCHITECTURE.md.
+- **Findings:**
+  - R: yes with conditions (selfcheck pre-flight; no `--goggles`; no adb server; non-elevated;
+    redaction).
+  - G: safe with notes (the descriptor tool run as a script; the limitations list).
+  - HR: accept after fixes (overreach on the shared E3T family, G3 values used as N3 evidence,
+    contradictions between base pass and supplement, missing alternative explanations).
+- **Disposition:** all conditions were met in the hardware run. All G notes and all HR must-fix and
+  should-fix items were applied.
+- **Approval status:** internal; external review of B007 pending.
+
+## R-011 — External technical review of B006, 2026-12-03
+
+- **Work order:** B006. **Commit reviewed:** `8b0a76f`.
+- **Reviewer:** project architect / independent technical reviewer (ChatGPT), via the owner.
+- **Findings:**
+  - Accepted as a research and QA delivery.
+  - Classification accepted: specific external evidence pending, with active upstream collaboration.
+  - Primary objective unchanged: real-time PC video to the N3 through a software-based solution.
+  - Both contribution branches conditionally accepted on the reported review and test results.
+- **Approval status:** **Accepted.** B007 authorized: collaboration policy, monitoring #7/#10 with
+  `gh`, PR readiness (submission only after Andrii's response, DCO confirmation and per-PR approval),
+  the maintainer-requested write-nothing 1.4.0 N3 test (with owner authorization), guard hardening,
+  the device-change inventory template, bounded firmware analysis if files arrive.
+
 ## R-010 — B006 internal reviews (Sonnet subagents), 2026-12-03
 
 - **Scope:**

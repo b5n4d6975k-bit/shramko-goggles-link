@@ -47,6 +47,13 @@ permitted commands yourself instead of describing them.
 - **Do not contact DJI Support or DJI directly about this project** (owner decision, D-032).
   Collaboration with the upstream maintainer and independent researchers is permitted, with owner
   approval before anything is published.
+- **Collaboration policy (B007, permanent):**
+  - Upstream contributions are voluntary and non-binding; the owner alone decides scope and duration.
+  - Make no commitments for the owner on future development, maintenance, support, testing,
+    availability or deadlines. Offering hardware testing is not a commitment to future tests.
+  - Every external contribution and every hardware test needs its own owner approval.
+  - Keep development focused on the primary objective (software-based real-time PC video to the N3).
+    Do not pursue Raspberry Pi, ESP32, FPGA, O4 Air Unit or alternative-transmitter architectures.
 - **GitHub communication workflow (D-037, permanent):**
   - Upstream issue comments, discussion replies and pull requests go through the GitHub CLI (`gh`),
     authenticated as the owner's account. The owner installs and authenticates it; the agent never

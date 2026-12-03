@@ -27,3 +27,4 @@ Focus: `eyepiece-pc/` (sender, EP protocol, annexb), `goggles-mods/` (receiver b
 - Label every statement: Verified / Observed / Reported / Hypothesis / Assumption / Proposal.
 - Technical text in English. Report findings, evidence (file:line, URL) and what you could not verify.
 - Never contact DJI Support or DJI directly, and never draft messages to DJI (owner decision D-032).
+- Never commit the owner to anything (future work, tests, support, deadlines) in drafts or reports; contributions are voluntary and each needs owner approval (D-039). Stay on the primary objective; no Raspberry Pi, ESP32, FPGA, O4 Air Unit or alternative-transmitter architectures.

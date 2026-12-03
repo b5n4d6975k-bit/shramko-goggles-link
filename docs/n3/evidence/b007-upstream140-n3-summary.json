@@ -1,0 +1,78 @@
+{
+ "work_order": "B007 \u00a76",
+ "date_utc": "2026-12-03T23:03Z",
+ "owner_approval": "\"Minst 30 %, godkjent\" (chat), menu check \"alt normalt\"",
+ "program": {
+  "name": "Shramko Goggles Link",
+  "version": "1.4.0",
+  "source": "git tag v1.4.0 (tag object 9ff5078, commit 79be78b), verified against GitHub refs; tag not GPG-signed; run from source, not the installer",
+  "python": "3.14.2 (.venv)",
+  "adb": "n3diag adb stub (version ok, devices empty, everything else refused): no adb server started",
+  "environment": "non-elevated shell; SHRAMKO_GOGGLES unset; DJI Assistant closed"
+ },
+ "device": {
+  "model": "DJI Goggles N3 (zv300)",
+  "firmware": "01.00.0900",
+  "usb": "2CA3:0020, MI_03..07 on DJI libusb0_device (installed by DJI Assistant 2)",
+  "serial": "redacted"
+ },
+ "runs": [
+  {
+   "label": "selfcheck",
+   "command": "-X utf8 shramko_goggles_link.py --selfcheck",
+   "exit_code": 1,
+   "seconds": 0.43,
+   "pnp_diff": {}
+  },
+  {
+   "label": "normal-start",
+   "command": "-X utf8 shramko_goggles_link.py --no-update-check",
+   "exit_code": 1,
+   "seconds": 0.37,
+   "pnp_diff": {}
+  }
+ ],
+ "selfcheck_key_lines": [
+  "INFO  DJI device Goggles_N3 -<serial> (...) interfaces MI_00=rndis MI_02=storage MI_03=bulk ... MI_07=bulk -> DJI Goggles N3",
+  "INFO  USB link: DJI device Goggles_N3 -<serial> is not a Goggles 3",
+  "(selfcheck FAIL only: ffmpeg not configured for that run)"
+ ],
+ "normal_start_refusal": "Problem: DJI Goggles N3 found on USB. It is not a DJI Goggles 3, so this program leaves it as it is. This version works with DJI Goggles 3 (zv902) only. Nothing was sent to it and its USB driver was not changed.",
+ "capture": {
+  "tool": "USBPcapCMD 1.5.4.0 via n3diag.upstream_check (owner-started elevated capture; program not elevated)",
+  "verdict": "NOTHING sent to the vendor interfaces MI_03..07 and no configuration change",
+  "host_to_device_by_window": {
+   "selfcheck": {
+    "bulk 0x02 OUT": 8,
+    "bulk 0x83 IN-request": 12,
+    "control class bm=0x21 bRequest=0x00 wIndex=0": 1,
+    "control class bm=0xA1 bRequest=0x01 wIndex=0": 1,
+    "interrupt 0x82 IN-request": 1,
+    "bulk 0x01 OUT": 1
+   },
+   "normal-start": {
+    "bulk 0x02 OUT": 10,
+    "bulk 0x83 IN-request": 15,
+    "control class bm=0x21 bRequest=0x00 wIndex=0": 2,
+    "control class bm=0xA1 bRequest=0x01 wIndex=0": 2,
+    "interrupt 0x82 IN-request": 2
+   },
+   "outside runs": {
+    "control standard bm=0x80 bRequest=0x06 wIndex=-1": 2,
+    "control standard bm=0x00 bRequest=0x09 wIndex=0": 1,
+    "bulk 0x02 OUT": 76,
+    "bulk 0x83 IN-request": 114,
+    "control class bm=0x21 bRequest=0x00 wIndex=0": 16,
+    "control class bm=0xA1 bRequest=0x01 wIndex=0": 16,
+    "interrupt 0x82 IN-request": 16,
+    "bulk 0x01 OUT": 4
+   }
+  },
+  "notes": [
+   "Traffic inside the run windows is Windows-own RNDIS (iface 0/1: class 0x21/0xA1, EP 0x01, 0x82) and mass storage (EP 0x02/0x83), same pattern as outside the windows",
+   "The SET_CONFIGURATION and 2 GET_DESCRIPTOR outside the windows are USBPcap --inject-descriptors synthetic records (identical timestamp at capture start, 28 s before the first run)"
+  ]
+ },
+ "side_finding": "1.4.0 log shows the bus name with a trailing space (\"stock Goggles_N3 \", \"seen before: Goggles_N3 \"), the issue fixed by n3/upstream-name-normalization",
+ "raw_material": "pcap and unredacted logs stay in git-ignored work/n3/runs/20261204-b007-upstream140/"
+}

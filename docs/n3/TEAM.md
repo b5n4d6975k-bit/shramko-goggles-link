@@ -21,6 +21,16 @@ the owner's approval first.
 Communication goes through `gh` with the owner's account, and only after the owner approves the exact
 text. Only the technical lead publishes; subagents never post.
 
+**Collaboration policy (D-039, permanent):**
+- Contributions to upstream are voluntary and non-binding. The owner controls their scope and duration.
+- No commitments on the owner's behalf: no future development, maintenance, support, testing,
+  availability or deadlines. An offer of hardware tests is not a commitment to run them.
+- Each external contribution and each hardware test needs individual owner approval.
+- No DJI contact (D-032).
+- External texts are published only after the owner approves the complete text (D-037).
+- The primary objective guides priorities. No Raspberry Pi, ESP32, FPGA, O4 Air Unit or
+  alternative-transmitter architectures.
+
 ## 2. Reusable agent roles
 
 Definitions live in [`.claude/agents/`](../../.claude/agents/) (fork-local):

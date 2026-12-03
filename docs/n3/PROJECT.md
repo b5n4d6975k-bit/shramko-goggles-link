@@ -42,6 +42,8 @@ This section is authoritative for the *current* state; HARDWARE.md §§1–6 and
 | Inbound video | **Not demonstrated** on stock firmware (not proven impossible); no credible legitimate real-time path on 0900 (B005); own research paused, decision gate B (B006); a root-exploit path is reported by E420Z (not used here) | See [VIDEO_FEASIBILITY.md](VIDEO_FEASIBILITY.md), [MEDIA_ARCHITECTURE_0900.md](MEDIA_ARCHITECTURE_0900.md), [VIDEO_PATHS.md](VIDEO_PATHS.md), [REMOTE_PLAYBACK.md](REMOTE_PLAYBACK.md), [FIRMWARE_0900.md](FIRMWARE_0900.md) |
 | Upstream contributions | Branches `n3/upstream-name-normalization` and `n3/upstream-manifest-parsing` on upstream 1.4.0, DCO, QA-fixed, gates green; on origin (fork); no PR opened | [UPSTREAM_READINESS.md](UPSTREAM_READINESS.md) |
 | Community N3 video | E420Z reports PC video into N3 on 0900 via a root exploit (2026-12-03, #10); not adopted or run here (D-034) | [B006 report](reports/B006_REPORT.md) §4 |
+| Stock 0900 video inputs | All external, network and USB inputs disabled in the shipped `dji_media_service.json` (Reported by @alkeridrorto-ops, #7); no stock PC input (D-040, proposed) | [MEDIA_ARCHITECTURE_0900.md](MEDIA_ARCHITECTURE_0900.md) |
+| Upstream 1.4.0 vs our N3 | Refuses the N3; capture: nothing sent to MI_03..07 (B007) | [HARDWARE.md](HARDWARE.md) §10, [#7](https://github.com/AndriiShramko/shramko-goggles-link/issues/7#issuecomment-7395157838) |
 
 **Kept out of the upstream PR:** `docs/n3/**` and the fork-local `CLAUDE.md` section
 ([DECISIONS.md](DECISIONS.md) D-016).
@@ -59,6 +61,7 @@ This section is authoritative for the *current* state; HARDWARE.md §§1–6 and
 | [MEDIA_ARCHITECTURE_0900.md](MEDIA_ARCHITECTURE_0900.md), [VIDEO_FEASIBILITY.md](VIDEO_FEASIBILITY.md) | 0900 media architecture and per-path video feasibility (B005) |
 | [UPSTREAM_CONTACT_DRAFT.md](UPSTREAM_CONTACT_DRAFT.md) | Draft message to the upstream maintainer (DJI is not contacted, D-032) |
 | [FIRMWARE_ACQUISITION.md](FIRMWARE_ACQUISITION.md), [UPSTREAM_READINESS.md](UPSTREAM_READINESS.md) | 0900 acquisition routes; upstream PR readiness (B006) |
+| [DEVICE_CHANGE_INVENTORY_TEMPLATE.md](DEVICE_CHANGE_INVENTORY_TEMPLATE.md), [HARDWARE_ARCHITECTURE.md](HARDWARE_ARCHITECTURE.md) | Device-change/rollback inventory template; N3 hardware architecture (B007) |
 | [HARDWARE.md](HARDWARE.md) | Physical N3 discovery results and safety restrictions |
 | [TESTING.md](TESTING.md) | Diagnostic and test framework design |
 | [DECISIONS.md](DECISIONS.md) | Decision log |

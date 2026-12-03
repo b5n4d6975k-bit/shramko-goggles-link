@@ -16,6 +16,25 @@
 This document consolidates what *is* known, with each item's evidence level, and names exactly what
 is missing.
 
+**B007 update (issue #7, @alkeridrorto-ops, 2026-12-03 22:53 UTC; Reported, independent analysis of the
+unpacked 0900 `system.img`):**
+- **Raw `/system/etc/dji_media_service.json`:**
+  - Enabled: `liveview` (`app_liveview`, `max_display_fps` 60), `local_playback`, `remote_playback`.
+  - **Disabled:** `hdmi_dp_in`, `dp_sink`, `uvc_only`, `wifi_cast`, `wifi_sink`, `wifi_liveview`,
+    `wifi_share`, `virtual_liveview`, `vst`, `simulator`, `dmp`.
+- **Other configs:**
+  - `app_liveview_pipe.json` is the outbound USB liveview (1080p YUV → `vc8000e` H.264 10 Mbit/s).
+  - `player_cfg.json` (MediaPlayer, H.264 ≤4K60 / HEVC ≤4K120 to `lcdc0_dsi`).
+  - The RTP, Wi-Fi-share and LCDC-WB pipes are outbound or inactive templates.
+- `omx_config.json` has no UVC or HDMI/DP input plugin. `libOmxFFNetDemuxer.so` exists but is
+  unreachable with the network modes disabled.
+- `usb_bulk_raw` only initialises FunctionFS descriptors and sleeps.
+- `dji_ftpd` is disabled by default (`dji.ftpd_service=1` gate).
+- `wms_feature.json`: Wi-Fi does not start, there is no HTTP server, and OSDK protocol support is 0.
+- Together with the `remote_playback` analysis (B006 §4.1), this **closes the stock-config question:**
+  0900 ships no enabled PC, network or USB video input. Still open but now minor:
+  `secondary_liveview_pipe.json`, `products.json` and the `2ca3:1020` field.
+
 Labels:
 - **Confirmed**: verified first-hand on the owner's device or in code we ran.
 - **Present-disabled**: the component exists, but the shipped configuration switches it off.
