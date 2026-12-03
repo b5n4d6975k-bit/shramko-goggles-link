@@ -64,3 +64,4 @@ Chronological record of what was actually done, by whom, with results. Newest la
 | ~01:50 | B009 | lead | E420Z user-facing documents at `1bc71d6` verified line by line (DEVICE_SAFETY_ASSESSMENT §0a). A source-code search was stopped by the safety classifier and abandoned; the downloaded source copy was deleted. An FCC fetch was blocked by the permission control and dropped | — |
 | ~02:00 | B009 | lead + owner | E420Z message presented for approval (no answer), then cancelled by the owner's revised scope (D-045) | not sent |
 | ~02:10 | B009 | lead | Final feasibility assessment: no credible path within the restrictions; closure recommended (D-046); monitoring at closure: nothing new | B009_REPORT |
+| ~02:30 | Closure | owner + lead | R-016 recorded; D-046 approved; project CLOSED (D-047); status documents updated; nothing deleted | final commit |

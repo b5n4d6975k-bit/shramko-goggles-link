@@ -4,6 +4,10 @@
 > `feature/dji-n3-support`. Never part of an upstream pull request (DECISIONS.md D-016/D-017).
 > Established by work order B002-A (2026-12-03); permanent until the project owner changes it.
 
+
+**Project status: CLOSED (2026-12-04, D-047).** No work orders, agents or tasks are active. Reopening
+only by an explicit owner decision based on concrete new technical evidence.
+
 ## 1. Organization
 
 | Role | Who | Authority and duties |

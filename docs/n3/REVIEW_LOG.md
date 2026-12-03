@@ -2,6 +2,20 @@
 
 Newest first. Read the latest entry before starting a work order.
 
+## R-016 — Final external technical review (B009) and project closure, 2026-12-04
+
+- **Work order:** B009. **Commit reviewed:** `0ce1986`.
+- **Reviewer:** project architect / independent technical reviewer (ChatGPT), via the owner.
+- **Findings:** B009 approved; the recommendation to close the project is supported.
+- **Owner decision:** **D-046 approved. The project is CLOSED: technical objective not achieved within
+  the current restrictions.**
+- **Closing instructions:**
+  - preserve all code, research, evidence, documentation and contribution branches;
+  - preserve firmware 01.00.0900;
+  - no external contact, no PRs, no further research or monitoring, no B010;
+  - do not delete local research material or captures.
+- **Reopening:** only by an explicit owner decision based on concrete new technical evidence.
+
 ## R-015 — External technical review of B008, 2026-12-04
 
 - **Work order:** B008. **Commit reviewed:** `6ef0a65`.

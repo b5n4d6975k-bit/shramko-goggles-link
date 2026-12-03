@@ -12,11 +12,11 @@
 | B007 | 2026-12-04 | Delivered, awaiting technical review | Collaboration policy (D-039); upstream 1.4.0 write-nothing check on our N3: refused, capture shows nothing sent to MI_03..07, result published in #7 (https://github.com/AndriiShramko/shramko-goggles-link/issues/7#issuecomment-7395157838); stock 0900 has no PC/network/USB video input (raw config via @alkeridrorto-ops, D-040 proposed); hwguard hardened and reviewed; PR branches compatible with current upstream (submission waits for Andrii, DCO and per-PR approval); inventory template; hardware architecture research; B008 needs a policy decision | [B007_REPORT.md](reports/B007_REPORT.md), [DEVICE_CHANGE_INVENTORY_TEMPLATE.md](DEVICE_CHANGE_INVENTORY_TEMPLATE.md) |
 | B008 | 2026-12-04 | Delivered, awaiting technical review | Offline only (D-042). Firmware preservation on 0900 (D-041). RECEIVER_ARCHITECTURE (E420Z path: OMX vc8000d → extra_blending inside the UI process; receiver and access are one risk; target without persistence); DEVICE_SAFETY_ASSESSMENT (persistent changes, unauthenticated listeners, restoration of our unit unverifiable); **NO-GO** for physical privileged-receiver tests (D-043 proposed); hardware follow-up (same platform generation as Goggles 3, Hypothesis); questions for E420Z drafted, not sent | [B008_REPORT.md](reports/B008_REPORT.md), [RECEIVER_ARCHITECTURE.md](RECEIVER_ARCHITECTURE.md), [DEVICE_SAFETY_ASSESSMENT.md](DEVICE_SAFETY_ASSESSMENT.md) |
 | B009 | 2026-12-04 | Delivered (final assessment), awaiting technical review | R-015 recorded; reversibility in four categories (T/P/V/R), NO-GO evidence-dependent; E420Z user-facing docs verified line by line (O4 must be off: confirmed; `/data/dji`, `/data/ui` and listener binding unverified); truncated-brief cause found and safeguard D-044; E420Z message drafted, then **cancelled** (D-045); **no credible path within the restrictions → recommend closing** (D-046), everything preserved | [B009_REPORT.md](reports/B009_REPORT.md) |
+| Closure | 2026-12-04 | **CLOSED** | Owner approved D-046; final external review R-016; technical objective not achieved within current restrictions; everything preserved; no further work authorized | [B009_REPORT.md](reports/B009_REPORT.md) |
 
 ## Open owner actions
 
-1. Decide on closing the project (D-046, B009 report §4).
-2. Optional: back up the local, git-ignored `work/n3/` folder privately (raw captures and logs; never
-   to Git).
-3. Standing while closed or paused: firmware stays on 0900 (D-041); no firmware update in DJI Assistant
-   or DJI Fly; no DJI contact (D-032).
+None. The project is **CLOSED** (D-047).
+- Reopening only by an explicit owner decision based on concrete new technical evidence.
+- Keep the goggles on firmware 01.00.0900 (D-041). Keep local `work/n3/` material (do not delete it,
+  and never put it in Git).

@@ -17,6 +17,8 @@ The macOS port handoff notes moved to [mac/HANDOFF-mac-port.md](mac/HANDOFF-mac-
 > section is **never** part of an upstream pull request. The upstream lines above stay
 > unchanged. See [docs/n3/DECISIONS.md](docs/n3/DECISIONS.md) D-001 and D-002.
 
+**Status: CLOSED (2026-12-04, D-047)** – technical objective not achieved within current restrictions. No work is authorized. Reopening only by an explicit owner decision based on concrete new technical evidence; until then do not start research, monitoring, external contact or PRs, and do not delete `work/n3/` material. Firmware stays on 01.00.0900.
+
 **Objective.** Add DJI Goggles N3 (`zv300`) support to Shramko Goggles Link and deliver it
 upstream as a reviewed pull request to `AndriiShramko/shramko-goggles-link`. This is a
 contribution to that project, not a competing product: follow its architecture, its device
