@@ -159,6 +159,33 @@ def reassemble(blob):
     return bytes(out)
 
 
+def reassemble_payload(blob):
+    """Concatenate DUML frame payloads only: drops the 4-byte frame header, the 7-byte command
+    header (src, dst, seq, attr, cmd_set, cmd_id) and crc16. A 00/4f chunk header
+    (status, len u16 LE, 2 bytes, remaining u32 LE) is dropped too when it is plausible: status 0 and a
+    length field equal to the data that follows; otherwise the bytes are kept. CRCs are not checked
+    (same as reassemble), and the remaining counter is not used."""
+    out = bytearray()
+    i = 0
+    while i + 4 <= len(blob):
+        if blob[i] != 0x55:
+            i += 1
+            continue
+        length = blob[i + 1] | ((blob[i + 2] & 0x03) << 8)
+        if length < 6 or i + length > len(blob):
+            i += 1
+            continue
+        body = blob[i + 4:i + length - 2]
+        data = body[7:]
+        is_chunk = (len(body) >= 7 and body[5] == 0x00 and body[6] == 0x4F and len(data) >= 9
+                    and data[0] == 0 and (data[1] | (data[2] << 8)) == len(data) - 9)
+        if is_chunk:
+            data = data[9:]
+        out.extend(data)
+        i += length
+    return bytes(out)
+
+
 def _printable(b):
     return ''.join(chr(c) if 0x20 <= c < 0x7F else ' ' for c in b)
 
@@ -177,10 +204,13 @@ def _attr(s, key):
 
 def parse_version(blob):
     """Return (device_id, firmware) from a </dji> handshake reply, or (None, None)."""
-    for src in (reassemble(blob), bytes(blob)):
+    for src in (reassemble_payload(blob), reassemble(blob), bytes(blob)):
         text = _printable(src)
         dev = _attr(text, 'id="')
-        fw = _attr(text, 'formal="') or _attr(text, 'version="')
+        # version= only inside the <dji ...> start tag; the XML declaration also has version="1.0"
+        root = text.find('<dji')
+        tag = text[root:text.find('>', root) + 1 or None] if root >= 0 else ''
+        fw = _attr(text, 'formal="') or _attr(tag, 'version="')
         if dev or fw:
             return dev, fw
     return None, None
