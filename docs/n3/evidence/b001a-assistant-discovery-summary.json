@@ -1,7 +1,7 @@
 {
- "tool": "docs/n3/tools/duml_capture_summary.py",
+ "tool": "Assembled by the technical lead from docs/n3/tools/duml_capture_summary.py --json output (per-frame lists in git-ignored work/n3/captures/) with a one-off script; not a direct output format of that tool.",
  "capture_tool": "USBPcapCMD 1.5.4.0 on control device USBPcap1 with --devices 13 (the N3 only) and --inject-descriptors; tshark 5.0.0 offline",
- "note": "Redacted summary of passive captures of DJI Assistant 2 2.1.42 discovering the N3. Raw captures stay in git-ignored work/n3/captures/. Only fixed request payloads are listed; replies are summarised by length; serial-like tokens removed.",
+ "note": "Redacted summary of passive captures of DJI Assistant 2 2.1.42 discovering the N3. Raw captures stay in git-ignored work/n3/captures/. Only fixed request payloads are listed; replies are summarised by length; serial-like tokens removed. request_payloads_hex lists at most the first 3 distinct payloads per request kind (00/4f was sent for i = 0..13 in each run; the full list is in the git-ignored per-frame files). Whole-frame comparison: the 18 discovery requests (00/01, 00/51, 00/32 x2, 00/4f x14) are byte-identical to orchestrator/duml.py enable_plan()[:18] in both S2 and S3, including seq 0x2710-0x2721 and CRCs.",
  "captures": [
   {
    "file": "s0-idle-assistant-closed-20261203T174553.pcap",

@@ -1,5 +1,10 @@
 # DJI Goggles N3 — hardware discovery and safety restrictions
 
+> **Historical vs current.** Sections 1–6 record the B001 discovery session (2026-12-03,
+> 17:10–17:25), *before* DJI Assistant 2 was installed. The current state (driver bound,
+> firmware verified, tools installed) is in [PROJECT.md → Current state](PROJECT.md#current-state-b002-2026-12-03)
+> and in the update notes at the end of §4.
+
 Discovery session: **2026-12-03, ~17:10–17:25 local (UTC+1)**, B001. All operations were
 read-only queries of Windows (PnP, SetupAPI/CfgMgr, NDIS, storage, event log) plus standard
 USB chapter-9 `GET_DESCRIPTOR` requests issued through the parent hub driver. **No vendor,
@@ -46,9 +51,9 @@ at 5 Gbit/s is untested (upstream's Linux capture was also 480 Mbit/s; that port
 capability is unknown). Relevant only if bandwidth becomes a constraint (1080p H.264 at
 tens of Mbit/s fits comfortably in High Speed).
 
-## 3. Interfaces (configuration 1, 213 bytes, 8 interfaces, bus-powered attr 0x80, 2 mA)
+## 3. Interfaces — historical, at B001 discovery (configuration 1, 213 bytes, 8 interfaces, bus-powered attr 0x80, 2 mA)
 
-| MI | Class | Interface string | Endpoints | Windows driver | Status |
+| MI | Class | Interface string | Endpoints | Windows driver (B001 discovery) | Status (B001 discovery; MI_03–07 now `libusb0_device`, OK) |
 |---|---|---|---|---|---|
 | IAD 0–1 | `e0/01/03` | — | — | — | — |
 | 0 | `e0/01/03` RNDIS control | RNDIS Communications Control | `0x82` IN interrupt 8 B | `usbrndis6` (wceisvista.inf, in-box) | OK |
@@ -63,8 +68,9 @@ tens of Mbit/s fits comfortably in High Speed).
 - No ADB-class, serial (CDC ACM), UVC/video or HID interface is exposed in this mode.
 - MI_04 (`0x04`/`0x85`) is the interface upstream uses for DUML on Goggles 3 and that
   upstream research used for the N3 identity exchange.
-- The vendor interfaces are unusable on this host until a driver (WinUSB/libusb0/DJI) is
-  bound — **driver installation is prohibited without approval**.
+- *At B001 discovery* the vendor interfaces had no driver. **Current:** the owner's DJI
+  Assistant 2 installation bound DJI's `libusb0_device` 5.0.0.7 (WHQL-signed) to MI_03–MI_07;
+  no driver was installed or replaced by this work.
 
 ## 4. Function-level observations
 
@@ -107,7 +113,8 @@ Running only the app's PnP classifier (`winpnp.dji_devices()`, `pick_device()`; 
 reads, no USB I/O) on live data:
 
 ```
-bus_name: Goggles_N3-<redacted>
+bus_name: Goggles_N3 -<redacted>     (B002 correction: the real name has a space before '-'; the
+                                    B001 redaction stripped it)
 layout: {0: 'rndis', 5: 'bulk', 6: 'bulk', 2: 'storage', 7: 'bulk', 3: 'bulk', 4: 'bulk'}
 code: zv300 verdict: not_zv902 kind: goggles
 mode(): stock

@@ -20,22 +20,25 @@ original developer (AndriiShramko) through a GitHub pull request.
 | External technical reviewer | Reviews architecture, decisions, findings and each completed work order |
 | Upstream maintainer | Final review and merge; owns agent-steering files, the device registry policy and the goggles-safety review |
 
-## Current state (end of B001 + B001-A, 2026-12-03)
+## Current state (B002, 2026-12-03)
 
-- The connected N3 is identified passively on Windows 11 (bus name `Goggles_N3`, VID:PID
-  `2CA3:0020`, bcdDevice `0504`, 8 interfaces, High Speed). Its descriptors are
-  byte-identical to the upstream-recorded 0600 unit. See [HARDWARE.md](HARDWARE.md).
-- The upstream application (1.3.2) classifies this device as `zv300` / `not_zv902` from
-  PnP data and refuses it before any USB packet (verified with the app's own read-only
-  classifier on live PnP data; the launcher itself was not run).
-- DJI Assistant 2 (installed by the owner during B001) identified the goggles and recorded
-  firmware **`01.00.0900`** (owner confirmation pending). See
-  [DJI_SOFTWARE_RESEARCH.md](DJI_SOFTWARE_RESEARCH.md).
-- **No PC-to-N3 video path is known on stock firmware.** A rooted route is claimed by a
-  third party on firmware 0900 only and is unverified. See [RESEARCH.md](RESEARCH.md).
-- N3 support is therefore at the research stage. Feasibility and the proposed approach are in
-  [ARCHITECTURE.md](ARCHITECTURE.md); the B001 report is
-  [reports/B001_REPORT.md](reports/B001_REPORT.md).
+This section is authoritative for the *current* state; HARDWARE.md §§1–6 and the B001 report
+§§4–5 describe the state at B001 discovery time.
+
+| Item | Current state | Evidence |
+|---|---|---|
+| Device | DJI Goggles N3 (`zv300`), bus name `Goggles_N3`, `2CA3:0020`, bcdDevice `0504`, High Speed, behind an ASM107x USB 2.0 hub port | Verified (B001, re-checked B001-A) |
+| Firmware | **`01.00.0900`** (`ZV300_E3T` 10.00.59.41, `ZV300_GFSK` 48.00.07.47) | Verified from the device manifest in a passive capture (B001-A); owner's menu reading requested in B002 |
+| Vendor-interface driver | DJI `libusb0_device` 5.0.0.7 (`libusb0_device.sys` 1.2.6.0, WHQL) on MI_03–MI_07; `libusb0_device.dll` in System32/SysWOW64 | Verified; installed by the owner's DJI Assistant 2 install, not by this work |
+| DJI software | DJI Assistant 2 (Consumer Drones Series) 2.1.42 installed; closed when not capturing | Verified |
+| State changes by official software | Driver binding (install, Verified). Assistant sends `00/4a` with the PC's date/time on connect (2 of 2 captures; that it *sets the clock* is a Hypothesis from the payload); the goggles push `00/82` about once per second while a host reads MI_04 (first push arrived before any PC reply) and the PC acknowledges each | Observed (B001-A captures) |
+| Upstream app vs N3 | Refuses N3 from PnP data before any packet (`zv300`/`not_zv902`); no N3 packet path in the code after that refusal | Classification verified on live PnP; "nothing sent" from code reading (launcher not run, no capture of it) |
+| Diagnostic tools | `.venv` (Py 3.14.2, pytest 8.3.5, ruff 0.17.6, pyusb 1.2.1); FFmpeg 9.1 in `work/tools/`; Wireshark/tshark 5.0.0 + USBPcap 1.5.4.0 | Verified (B002) |
+| Upstream gates | G1–G6 + LINKS pass locally via `gates_guarded.py` (G4 702 passed / 1 skipped; 0 guard hits) | Verified (B002 final run) |
+| Inbound video | **None established** on stock firmware | See [VIDEO_PATHS.md](VIDEO_PATHS.md) |
+
+**Kept out of the upstream PR:** `docs/n3/**` and the fork-local `CLAUDE.md` section
+([DECISIONS.md](DECISIONS.md) D-016).
 
 ## Document map
 
@@ -45,13 +48,14 @@ original developer (AndriiShramko) through a GitHub pull request.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Upstream architecture as it bears on N3; proposed N3 integration |
 | [RESEARCH.md](RESEARCH.md) | Upstream and public N3 research, with references and evidence labels |
 | [DJI_SOFTWARE_RESEARCH.md](DJI_SOFTWARE_RESEARCH.md) | Official DJI software, drivers, OTG modes, capture procedure (B001-A) |
+| [VIDEO_PATHS.md](VIDEO_PATHS.md) | Inbound video pathway comparison and E420Z assessment (B002) |
 | [HARDWARE.md](HARDWARE.md) | Physical N3 discovery results and safety restrictions |
 | [TESTING.md](TESTING.md) | Diagnostic and test framework design |
 | [DECISIONS.md](DECISIONS.md) | Decision log |
 | [PROGRESS.md](PROGRESS.md) | Work-order progress log |
 | [work-orders/](work-orders/B001.md) | Work-order texts |
 | [reports/](reports/B001_REPORT.md) | Work-order reports |
-| [tools/](tools/win_usb_descriptors.py) | Fork-local read-only diagnostics |
+| [tools/](tools/win_usb_descriptors.py) | Fork-local read-only diagnostics, capture decoder, `hwguard`, `n3diag/` mock framework |
 | [evidence/](evidence/b001-usb-descriptors-win.json) | Redacted evidence files |
 
 Permanent agent instructions for this work are in the fork-local section of

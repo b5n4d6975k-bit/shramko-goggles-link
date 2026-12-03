@@ -6,12 +6,29 @@ awaiting technical review.** No application source was changed; no command was s
 goggles by this work. Extended by work order **B001-A** (official DJI software research);
 see §13 and [DJI_SOFTWARE_RESEARCH.md](../DJI_SOFTWARE_RESEARCH.md).
 
+## Corrections after review (B002, 2026-12-03)
+
+The technical review accepted B001/B001-A subject to these corrections. Statements below that
+describe the PC *at B001 discovery time* (17:10–17:25) are kept as history; the current state is
+in [PROJECT.md → Current state](../PROJECT.md#current-state-b002-2026-12-03).
+
+| Topic | At B001 discovery | Current (B002) |
+|---|---|---|
+| Diagnostic tools | pytest, pyusb, ruff, FFmpeg, Wireshark/tshark, USBPcap missing | All present: `.venv` (Py 3.14.2 + CI pins), FFmpeg 9.1 in `work/tools/`, Wireshark/tshark 5.0.0 + USBPcap 1.5.4.0 (owner-installed) |
+| Vendor-interface driver | none, Code 28 on MI_03–07 | DJI `libusb0_device` 5.0.0.7 on MI_03–07, installed by the owner's DJI Assistant install |
+| Firmware | unknown; then `01.00.0900` from Assistant's stored record | **Verified `01.00.0900`** from the device manifest in a passive capture |
+| Passive captures | not possible | Done: S0 baseline, S2 discovery, S3 repeat + shutdown (N3-only) |
+| Observed Assistant communication | inferred from its stored record | Captured and decoded: MI_04 DUML, sequence in [DJI_SOFTWARE_RESEARCH.md §11](../DJI_SOFTWARE_RESEARCH.md#11-passive-capture-results-2026-12-03-17451753) |
+| Device state changed by official software | not recorded | Driver binding on install; Assistant sends `00/4a` with the PC's date/time on connect (2 of 2 captures; that it *sets the clock* is a Hypothesis from the payload); the goggles push `00/82` about once per second while a host reads MI_04 (first push arrived before any PC reply) and the PC acknowledges each |
+| Upstream gates | only G1, G6, LINKS run | G1–G6 + LINKS pass (G3/G4 under the fork-local hardware guard) |
+| Scope of evidence | — | Shows identification, USB transport and DUML compatibility **during DJI Assistant communication** only; not independent app communication, inbound video, ADB access or head tracking |
+
 ## 1. Executive summary
 
 - The physical **DJI Goggles N3 was discovered passively on Windows 11**: VID:PID `2CA3:0020`,
   product `Goggles_N3`, bcdDevice `0504`, High Speed, one configuration with 8 interfaces
-  (RNDIS 0–1, mass storage 2, vendor bulk `ff/43/01` 3–7). The vendor interfaces have **no
-  driver** on this host (Code 28). The 231-byte descriptor set is **byte-identical**
+  (RNDIS 0–1, mass storage 2, vendor bulk `ff/43/01` 3–7). At discovery the vendor interfaces had **no
+  driver** (Code 28); DJI's `libusb0_device` was bound later by the owner's Assistant install. The 231-byte descriptor set is **byte-identical**
   (SHA-256 `467f73ed…9ee0`) to upstream's record of an N3 on firmware 01.00.06.00.
 - **Firmware: `01.00.0900`** — not readable from descriptors; first seen in DJI Assistant's
   stored record, then **verified from the goggles' own firmware manifest** in a passive USB
@@ -81,10 +98,10 @@ Details and the attempt table: [RESEARCH.md](../RESEARCH.md).
 | Git 2.52.0 | OK | required |
 | PowerShell 5.1.26100 | OK | discovery |
 | Python 3.14.2 | OK (CI uses 3.13; ruff target py311) | required |
-| pip packages `pytest`, `pyusb`, `ruff` | **missing** | gates G3/G4/G5, USB code |
+| pip packages `pytest`, `pyusb`, `ruff` | **missing** at B001 (installed in `.venv` in B002) | gates G3/G4/G5, USB code |
 | Node.js 26.13.1 | OK | not used by this repo |
-| FFmpeg | **missing** | G2 sender self-test, video tests (release bundles its own) |
-| Wireshark / tshark / USBPcap | **missing** | passive USB capture |
+| FFmpeg | **missing** at B001 (9.1 in `work/tools/` since B002) | G2 sender self-test, video tests (release bundles its own) |
+| Wireshark / tshark / USBPcap | **missing** at B001 (owner-installed during B001-A) | passive USB capture |
 | ADB (platform-tools) | **missing** | only if an N3 route exposes ADB |
 | Android NDK r26+, bash | **missing** (Git Bash used by the agent harness only) | receiver builds |
 | Rust, C/C++ (MSVC/gcc/clang), CMake | **missing** | not needed by this repo |
@@ -94,8 +111,8 @@ Details and the attempt table: [RESEARCH.md](../RESEARCH.md).
 | DJI Assistant 2 / DJI USB driver | not installed at discovery; **installed by the owner at 17:29–17:31** (2.1.42, `libusb0_device` 5.0.0.7 now bound to MI_03–07) | vendor-interface driver; official reference (B001-A) |
 
 Gate G1 run: `python -X utf8 orchestrator/duml.py` → `duml self-check OK; enable packet
-550e04662a1b112740076401349d`. G3/G4/G5 not run (packages missing; D-006). No software was
-installed.
+550e04662a1b112740076401349d`. G3/G4/G5 not run at B001 (packages missing; D-006). No software was
+installed by B001. (B002: all gates pass; see the B002 report.)
 
 ## 5. Actual hardware discovery results
 
@@ -112,7 +129,7 @@ configuration: 213 bytes, 8 interfaces, attr 0x80, 2 mA
   IAD 0-1 e0/01/03 | MI0 e0/01/03 RNDIS ctrl  0x82 int 8
   MI1 0a/00/00 RNDIS data  0x81/0x01 bulk 512 | MI2 08/06/50 storage 0x83/0x02 bulk 512
   MI3..MI7 ff/43/01 "BULK Interface"  OUT 0x03..0x07 / IN 0x84..0x88 bulk 512
-strings: manufacturer "DJI", product "Goggles_N3-<redacted>", serial not requested
+strings: manufacturer "DJI", product "Goggles_N3 -<redacted>" (space before '-', B002 correction), serial not requested
 sha256(device+config, 231 B) = 467f73edfc4665762ab3c3633aff7cd25a03483d3ae7d340e4a51098147f9ee0  (= upstream 0600 record)
 Windows drivers: MI0/1 usbrndis6 OK; MI2 USBSTOR OK ("Linux File-Stor Gadget", No Media);
                  MI3..MI7 no driver, problem code 28
@@ -153,7 +170,7 @@ References: [RESEARCH.md](../RESEARCH.md) §§2–4.
 | PC screen mirroring | Potentially blocked (stock); Unknown (rooted) | No stock input path found; one unverified 0900 root claim | Firmware-specific access, `/vendor` writes, recovery |
 | Video streaming | Same as above | Sender side reusable (Verified on Goggles 3 upstream) | N3 decoder limits, receiver |
 | Head tracking | Unknown | Needs goggles-side IMU access | N3 capability not established |
-| Windows compatibility | Likely feasible (enumeration Verified) | In-box RNDIS/USBSTOR; upstream WinUSB bind | Driver change approval |
+| Windows compatibility | Likely feasible (enumeration Verified) | In-box RNDIS/USBSTOR; DJI `libusb0_device` now bound (B002: no WinUSB needed) | — |
 | Cross-platform | Likely feasible (detection) | macOS 0400 and Linux 0600 detection reports | Video path as above |
 
 No item is Confirmed unsupported. No confidence percentages are given.
@@ -179,11 +196,11 @@ no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) �
 | R5 | Process / acceptance | Maintainer has no N3; agent-steering files are maintainer-only; separate goggles-safety review; no probe scripts in product | D-001..D-003; small, well-tested PR; research to `docs/research/n3/` |
 | R6 | Security | Unauthenticated listeners (root shell 4444, video 5572 in third-party tool) on a network link; stock RCE claim | Restrict/close listeners; never ship an open shell |
 | R7 | Legal / support | DJI warranty excludes unauthorized modification; AGPL obligations for receiver code | Owner informed; keep licences and NOTICE |
-| R8 | Environment | Missing `pytest`/`pyusb`/`ruff`/`ffmpeg`/capture tools; vendor interfaces without driver | Approve installs (venv preferred) |
+| R8 | Environment | *Resolved in B002/B001-A:* tools installed; driver bound by Assistant | — |
 | R9 | Topology | Goggles behind a USB 2.0 hub port | Prefer a direct root port for later tests |
 | R10 | Hardware | DJI Assistant (now installed, online) opens the N3 page on firmware **Upgrade**; an upgrade to 1100+ would move to encrypted payloads and invalidate offline analysis | Owner does not upgrade; keep Assistant closed when not needed |
 | R11 | Environment | Assistant installed a driver on MI_03–07 and runs `DJIService.exe`, which can hold the interface | Record driver state per session; close Assistant before any approved test |
-| R12 | Hardware | DJI Assistant sets the goggles' clock (`00/4a`) on every connect and keeps a 1 Hz status exchange; running it is not side-effect free | Launch only for captures; never click firmware/log/data functions |
+| R12 | Hardware | DJI Assistant sends `00/4a` with the PC's date/time on connect (2 of 2 captures; that it *sets the clock* is a Hypothesis from the payload); running it is not side-effect free | Launch only for captures; never click firmware/log/data functions |
 | B1 | Resolved | Firmware verified `01.00.0900` from the device manifest; OTG menu setting still unrecorded (non-blocking) | — |
 | B2 | Resolved | Wireshark/USBPcap installed by the owner; captures done | — |
 
@@ -206,7 +223,7 @@ no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) �
 | Findings, uncertainties and blockers recorded | Complete | §9 |
 | B001-A: DJI software research documented | Complete | [DJI_SOFTWARE_RESEARCH.md](../DJI_SOFTWARE_RESEARCH.md) |
 | B001-A: passive capture of official software | Complete | S0 baseline, S2 discovery, S3 repeat + shutdown; N3-only capture (device 13) |
-| Upstream gates for the commit | Partial | G1 run; G6 injection scan and LINKS run on the new files (see PROGRESS/commit); G3–G5 not run (missing packages, D-006) |
+| Upstream gates for the commit | Partial at B001; complete in B002 | B001: G1, G6, LINKS. B002: G1–G6 + LINKS pass |
 
 ## 11. Recommended B002 scope
 
@@ -228,7 +245,7 @@ no generic abstraction layer. Full text: [ARCHITECTURE.md](../ARCHITECTURE.md) �
    tables for the owner's version. No execution of third-party code.
 6. Build the fork-local diagnostic harness skeleton (TESTING.md §2) with fake-USB tests only.
 7. Prepare, but do not execute, a written proposal for one bounded DUML identity read (needs a
-   WinUSB bind on MI_04 only, plus rollback of that bind) for the owner/reviewer to approve or
+   *superseded in B002: no WinUSB bind needed, the DJI `libusb0_device` driver is already bound*) for the owner/reviewer to approve or
    reject.
 8. Deliver a route recommendation (stock vs temporary access vs stop) for the owner's decision.
 
@@ -279,12 +296,12 @@ Full document: [DJI_SOFTWARE_RESEARCH.md](../DJI_SOFTWARE_RESEARCH.md). Key resu
   (USBPcap device 13). With Assistant closed there is no DUML traffic. On launch Assistant
   talks to the N3 only over **MI_04** (`0x04`/`0x85`): `00/01` version (`zv300 gl Ver.A`),
   `00/51`, `00/32`, `00/4f` ×14 (the `</dji>` manifest: `zv300`, **`01.00.0900`**), `00/4a`
-  (sets the goggles' clock), then identity and parameter tables on a second node 25/2
+  (PC date/time; clock setting is a Hypothesis), then identity and parameter tables on a second node 25/2
   (`NAVI dji aircraft 20220411`; table names include `headtrack_config_param.force_send_open`),
   then a 1 Hz `00/82` status push. Identical on repeat; no shutdown message; no RNDIS IP
   traffic; no video, simulator or ADB commands.
 - **Key comparison:** upstream's Goggles 3 handshake (`duml.enable_plan()`, minus the `07/64`
-  enable) is byte-identical to Assistant's N3 discovery requests, and `duml.parse_version()`
+  enable) is byte-identical (18 whole frames incl. seq and CRC) to Assistant's N3 discovery requests, and `duml.parse_version()`
   parses the N3 manifest correctly. Evidence only; no authorization to send.
 - **New risks:** accidental firmware upgrade via Assistant (R10); host driver/exclusive access
   changes (R11); Assistant changes goggles state (clock) on connect (R12).

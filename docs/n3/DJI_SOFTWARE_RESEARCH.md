@@ -21,7 +21,7 @@ Labels as in [PROJECT.md](PROJECT.md#evidence-labels-used-in-these-documents).
 | Assistant runtime | `DJIService.exe` (Qt 5.14.2 native service; per-product plugins in `DJIEngine\DJIServices\`, incl. `DJIGlsService.dll` 6,875,136 B — same size as upstream's analysed copy), `DJIBrowser.exe` (Electron UI, `DJIApp\app.asar`), `DJISimulatorUI.exe` | install dir | Verified |
 | DJI Fly | Android/iOS `V1.21.18` is current on DJI's N3 page; upstream analysed exactly `1.21.18` (code `3132440`) offline. Not installed on this PC (mobile app). | [DJI downloads](https://www.dji.com/goggles-n3/downloads) | Reported |
 | N3 firmware | DJI page lists N3 release notes dated 2026-10-20 (no version on the page). Public OTA modules 0112–1000 are plain and analysable, 1100/1300 are `UFIE`-encrypted ([version matrix](../research/n3/N3_VERSION_MATRIX.md)) | — | Reported |
-| **Firmware on the owner's N3** | **`01.00.0900`**, from the device record that Assistant stored in its local storage after it identified the connected goggles (see §2.3) | `%APPDATA%\DJIAssistant2\Local Storage` | Observed (via official software); owner menu confirmation pending |
+| **Firmware on the owner's N3** | **`01.00.0900`**, from the device record that Assistant stored in its local storage after it identified the connected goggles (see §2.3) | `%APPDATA%\DJIAssistant2\Local Storage` | Observed via official software, then **Verified** from the device's own manifest in the B001-A capture (§11) |
 
 ## 2. Relevant files and findings
 
@@ -163,7 +163,7 @@ found (simulator) is disabled.
 |---|---|---|
 | Wireshark + tshark, USBPcap | Passive USB capture of Assistant ↔ N3; offline decoding | **Installed by the owner** after B001-A (Wireshark/tshark 5.0.0, USBPcapCMD 1.5.4.0, driver running, PC restarted). `tshark -D` does not list USBPcap here; `USBPcapCMD.exe` is used directly. |
 | DUML parser | Decode captured frames | Fork-local [tools/duml_capture_summary.py](tools/duml_capture_summary.py) using upstream `orchestrator/duml.py` CRCs (no third-party dissector used) |
-| Python venv (`pytest`, `pyusb`, `ruff`) | Gates and analysis scripts | Not installed — approval required |
+| Python venv (`pytest`, `pyusb`, `ruff`) | Gates and analysis scripts | Installed in B002 (`.venv`, CI pins) |
 
 ## 8. Reproducible passive capture procedure (executed 2026-12-03, results in §11)
 
@@ -271,7 +271,7 @@ modules `ZV300_E3T` 10.00.59.41 (build 2026-03-25, address `0x1c01` = type 28 in
 | 1 | `00/01` to 31/0, empty | 31 B, `zv300 gl Ver.A` | version/identity query (Observed) |
 | 2 | `00/51` to 28/2, payload `04` | 21 B, contains the serial | device info (Observed; serial withheld) |
 | 3 | `00/32` to 28/4, attr `0x42`, payload `00`, then `31 31 00 00 00` | 2 B, then 60 B with the serial | (Observed; content withheld) |
-| 4 | `00/4f` to 28/5, payload `01 00 <i> 00 00 e8 03 00 00`, i = 0…13 | 14 × ≤265 B | chunked `</dji>` firmware/upgrade manifest (Observed) |
+| 4 | `00/4f` to 28/5, payload `01 00 <i> 00 00 e8 03 00 00`, i = 0…13 | 14 × ≤265 B | chunked manifest: a binary `IM*H` container (chunks 0–2) followed by the `</dji>` firmware/upgrade XML (Observed) |
 | 5 | `00/4a` to 28/1, 7 B = year(LE16) month day hour min sec of the PC clock | 1 B `00` | **sets the goggles' date/time** (Hypothesis from payload; a state change made by DJI's software) |
 | 6 | `00/01`, `00/ff` to **25/2** (from 10/0) | `bsp001…`; `NAVI dji aircraft 20220411` | a second DUML node inside the goggles (type 25, index 2) (Observed) |
 | 7 | `03/e0`, `03/e5`, `03/e9` (`ffff`), `03/e1` ×15, `03/e2` ×2 to 25/2 | 2–61 B | parameter-table enumeration; names seen include `i2c2_recovery_count` and **`headtrack_config_param.force_send_open`** (Observed) |
@@ -284,8 +284,10 @@ any RNDIS IP traffic, any bulk traffic on MI_03/MI_05–07.
 **Comparison with Shramko Goggles Link.** The four-step handshake in
 `orchestrator/duml.py:123-142` (`enable_plan()`: `00/01`→`0x1F`, `00/51 04`→`0x5C`,
 `00/32 00` and `00/32 "11\0\0\0"`→`0x9C` attr `0x42`, `00/4f 01 00 i 00 00 e8 03 00 00`→`0xBC`)
-is **byte-for-byte the same** as DJI Assistant's discovery requests to the N3 (Assistant
-reads 14 manifest chunks, the app up to 24). The N3 answers all of them with its manifest. This
+is **byte-for-byte the same** as DJI Assistant's discovery requests to the N3: the 18 whole frames
+(`00/01`, `00/51`, `00/32` ×2, `00/4f` ×14) equal `enable_plan()[:18]` in both captures, including
+seq `0x2710–0x2721` and CRCs (verified in B002). Assistant read 14 manifest chunks; the app may send
+up to 24 (i = 14…23 never observed). The N3 answered every request that was sent. This
 is evidence of what DJI's own software sends during discovery; it does **not** authorize this
 project to send them, and it says nothing about `07/64` or video.
 

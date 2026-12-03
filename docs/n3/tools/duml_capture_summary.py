@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'orchestrator'))
 import duml  # noqa: E402
 
 TSHARK = os.environ.get('TSHARK', r'C:\Program Files\Wireshark\tshark.exe')
-SERIALISH = re.compile(r'\b[0-9A-Z]{10,}\b')
+SERIALISH = re.compile(r'(?<![0-9A-Za-z])(?=[0-9A-Z]*\d)(?=[0-9A-Z]*[A-Z])[0-9A-Z]{10,}(?![0-9A-Za-z])')
 
 
 def rows(capture, device):
@@ -52,8 +52,13 @@ def rows(capture, device):
         yield int(num), float(t), ep_i, bytes.fromhex(data.replace(':', ''))
 
 
-def frames(stream):
-    """Split a byte stream of (time, bytes) chunks into DUML v1 frames: (time, frame, crc_ok)."""
+DROPPED = collections.Counter()   # bytes skipped while resynchronising / left as a partial frame
+
+
+def frames(stream, key=None):
+    """Split a byte stream of (time, bytes) chunks into DUML v1 frames: (time, frame, crc_ok).
+
+    Skipped bytes and a trailing partial frame are counted in DROPPED[key], never silently lost."""
     buf = bytearray()
     times = []
     for t, chunk in stream:
@@ -62,16 +67,19 @@ def frames(stream):
         while True:
             i = buf.find(b'\x55')
             if i < 0:
+                DROPPED[key] += len(buf)
                 buf.clear()
                 times.clear()
                 break
             if i:
+                DROPPED[key] += i
                 del buf[:i]
                 del times[:i]
             if len(buf) < 4:
                 break
             n = buf[1] | ((buf[2] & 0x03) << 8)
             if n < 13 or duml.crc8(bytes(buf[:3])) != buf[3]:
+                DROPPED[key] += 1
                 del buf[:1]
                 del times[:1]
                 continue
@@ -82,6 +90,7 @@ def frames(stream):
             yield times[0], fr, ok
             del buf[:n]
             del times[:n]
+    DROPPED[key] += len(buf)
 
 
 def addr(b):
@@ -108,7 +117,7 @@ def main(argv=None):
 
     all_frames = []
     for ep, chunks in sorted(streams.items()):
-        for t, fr, ok in frames(chunks):
+        for t, fr, ok in frames(chunks, '0x%02X' % ep):
             all_frames.append(dict(t=round(t, 4), ep='0x%02X' % ep, dir='IN' if ep & 0x80 else 'OUT',
                                    len=len(fr), src=addr(fr[4]), dst=addr(fr[5]),
                                    seq=fr[6] | (fr[7] << 8), attr='0x%02X' % fr[8],
@@ -119,7 +128,8 @@ def main(argv=None):
 
     raw = {ep: sum(len(d) for _, d in ch) for ep, ch in streams.items()}
     print('bulk bytes per endpoint:', {'0x%02X' % k: v for k, v in sorted(raw.items())})
-    print('DUML frames: %d (CRC ok %d)' % (len(all_frames), sum(f['crc_ok'] for f in all_frames)))
+    print('DUML frames: %d (CRC ok %d); bytes not in a frame: %s' % (len(all_frames), sum(f['crc_ok'] for f in all_frames),
+                                                                    dict(DROPPED) or 0))
     if all_frames:
         print('first frame at t=%.3f s, last at t=%.3f s' % (all_frames[0]['t'], all_frames[-1]['t']))
     groups = collections.OrderedDict()
