@@ -4,8 +4,8 @@ Newest first. Read the latest entry before starting a work order.
 
 ## R-002 — B002 internal reviews (subagents), 2026-12-03
 
-- **Work order:** B002. **Branch/commit reviewed:** `feature/dji-n3-support`, working tree on
-  top of `bf26a12` (uncommitted B002 changes).
+- **Work order:** B002. **Branch/commit reviewed:** `feature/dji-n3-support`; findings applied
+  before commits `199df7d` (B002-A) and `1f977fe` (B002).
 - **Reviewers:** independent subagents (security/hardware safety; technical/test review), see
   [reports/B002_REPORT.md](reports/B002_REPORT.md) §13 for findings, severity and the lead's
   disposition.
